@@ -172,10 +172,23 @@ def _write_port_file(port: int) -> None:
         print(f"未能写入端口文件 {path}：{exc}", file=sys.stderr, flush=True)
 
 
+def _print_shortcut_hint() -> None:
+    """frozen 后提示怎么把 exe 放到桌面；源码运行时不打印（开发时是噪音）。
+
+    路径取 `sys.executable`：双击 exe 启动时用户只看得见黑窗口，不打印真实路径
+    就没法知道该右键哪个文件。`scripts/install.ps1` 会直接建好快捷方式，
+    这行是给「手动拷 exe 出来的用户」兜底的，所以不做「只显示一次」的状态文件。
+    """
+    if not getattr(sys, "frozen", False):
+        return
+    print(f"想从桌面启动？右键本程序（{sys.executable}），选择“发送到 → 桌面快捷方式”。", flush=True)
+
+
 def _print_banner(url: str) -> None:
-    """三段给人看的输出：地址 / 手动打开的办法 / 怎么退出。"""
+    """四段给人看的输出：地址 / 手动打开的办法 / 桌面快捷方式 / 怎么退出。"""
     print(f"服务已启动，地址是 {url}", flush=True)
     print("浏览器没有自动打开的话，请手动复制上面的地址到浏览器。", flush=True)
+    _print_shortcut_hint()
     print("关闭本窗口即停止服务（也可以按 Ctrl+C）。", flush=True)
 
 
