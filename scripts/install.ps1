@@ -7,6 +7,11 @@
     onedir 产物是「mla.exe + _internal\」一个整体：exe 必须和 _internal 同级，
     单独把 exe 拷走起不来。所以这里整目录复制，不提供「只拷 exe」的选项。
 
+    两种用法共用一个脚本：
+      - 仓库内：`scripts\install.ps1`，源默认 `dist\mla`；
+      - 分发包内：`install.ps1` 和 `mla.exe`、`_internal` 放在一起（build_exe.ps1 会随包复制），
+        源默认就是脚本所在目录，用户解压后双击旁边的 `一键安装.bat` 即可。
+
     用户数据在 %LOCALAPPDATA%\mla\（`mla.config.mla_home()` 的默认值），与程序目录
     完全分离：删除或替换程序目录不会丢数据，这也是敢做整目录替换的前提。
 
@@ -26,7 +31,8 @@
 #>
 [CmdletBinding()]
 param(
-    # 构建产物目录；留空用 <仓库根>\dist\mla（按脚本位置解析，不依赖当前目录）
+    # 源目录（含 mla.exe 与 _internal）；留空自动识别：脚本目录里有 _internal
+    # 就用脚本所在目录（分发包内），否则用 <仓库根>\dist\mla（仓库内）
     [string]$Source = "",
 
     # 安装目录；留空用 %LOCALAPPDATA%\Programs\mla
@@ -53,7 +59,16 @@ function Fail {
 
 # 1. 解析路径（相对脚本位置，不看 cwd）
 if (-not $Source) {
-    $Source = Join-Path (Split-Path -Parent $PSScriptRoot) "dist\mla"
+    # 两种用法共用同一个脚本：
+    #   - 仓库内：scripts\install.ps1，源是 ..\dist\mla；
+    #   - 分发包内：install.ps1 与 mla.exe、_internal 同级，源就是脚本所在目录。
+    # 用 _internal 是否存在来判定——它是 onedir 产物的标志，仓库里的 scripts\ 下没有。
+    $Source = if (Test-Path (Join-Path $PSScriptRoot '_internal')) {
+        $PSScriptRoot
+    }
+    else {
+        Join-Path $PSScriptRoot '..\dist\mla'
+    }
 }
 if (-not $Destination) {
     if (-not $env:LOCALAPPDATA) {
@@ -73,7 +88,16 @@ $Source = (Resolve-Path -LiteralPath $Source).Path
 # 目标可能还不存在，只能先规范化成绝对路径再比较
 $Destination = [System.IO.Path]::GetFullPath($Destination).TrimEnd('\', '/')
 if ($Destination -eq $Source) {
-    Fail "安装目录不能是构建产物目录本身：$Source" "换一个 -Destination；或者直接双击 dist\mla\mla.exe"
+    # 套娃场景：用户就在 %LOCALAPPDATA%\Programs\mla 里双击了分发包里的脚本，
+    # 源和目标本来就是同一个目录，程序已经装好了。这不是错误，友好退出即可。
+    Write-Host ""
+    Write-Host "你已经在安装位置了，无需重复安装。" -ForegroundColor Green
+    Write-Host "程序位置：$Destination"
+    $sameHome = if ($env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { $env:USERPROFILE }
+    Write-Host "数据位置：$(Join-Path $sameHome 'mla')（设置、历史、日志都在这里）"
+    Write-Host "直接双击本目录下的 mla.exe 即可使用。"
+    Write-Host "如果只是想重建桌面快捷方式：删掉这个目录后重新解压再运行，或手动右键 mla.exe 选择“发送到 → 桌面快捷方式”。"
+    exit 0
 }
 if ($Destination.StartsWith($Source + '\', [StringComparison]::OrdinalIgnoreCase)) {
     Fail "安装目录不能放在构建产物目录里面：$Destination" "换一个 -Destination，例如 %LOCALAPPDATA%\Programs\mla"

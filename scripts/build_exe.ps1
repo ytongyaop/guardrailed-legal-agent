@@ -10,6 +10,10 @@
       3. 把 web\dist\* 同步到 src\mla\api\static\（**先清空目标目录**）；
       4. `<python> -m PyInstaller mla.spec --noconfirm --clean`——产出 dist\mla\mla.exe。
 
+    最后还有一步收尾：把 `scripts\install.ps1` 与 `scripts\one-click-install.bat`（包内改名
+    `一键安装.bat`）复制进 `dist\mla\`。这样 release.ps1 打出来的 zip 自带安装入口，
+    陌生人解压后双击 `一键安装.bat` 就能装到 `%LOCALAPPDATA%\Programs\mla` 并建桌面快捷方式。
+
     第 3 步的清空不是洁癖：Vite 每次构建给 assets 里的文件名加内容哈希，
     不清空会残留上一版的哈希文件，打进 exe 既白占体积，也可能让 SPA 命中旧资源。
 
@@ -105,6 +109,13 @@ try {
     if (-not (Test-Path $exe)) {
         throw "打包流程结束但产物不存在：$exe"
     }
+
+    # 一键安装入口随包分发：下载 zip 的人解压后双击 一键安装.bat 即可
+    # 源文件用 ASCII 名（避免 git/CI 编码问题），包里改成用户看得懂的中文名；-Force 保证重复构建幂等
+    $distMla = Join-Path $root "dist\mla"
+    Copy-Item (Join-Path $PSScriptRoot 'install.ps1') -Destination (Join-Path $distMla 'install.ps1') -Force
+    Copy-Item (Join-Path $PSScriptRoot 'one-click-install.bat') -Destination (Join-Path $distMla '一键安装.bat') -Force
+
     $total = (Get-ChildItem (Join-Path $root "dist\mla") -Recurse -File | Measure-Object Length -Sum).Sum
 
     Write-Host ""

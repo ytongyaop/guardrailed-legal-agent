@@ -121,7 +121,8 @@ try {
         $zipStream.Close()
     }
 
-    # 结构自检：顶层目录只有 mla、无一处反斜杠、条目数与源文件数一致、含 mla.exe。
+    # 结构自检：顶层目录只有 mla、无一处反斜杠、条目数与源文件数一致、含 mla.exe、
+    # 含一键安装入口（install.ps1 + 一键安装.bat）。
     # 压错层级或分隔符在解压端才会暴露，太晚。
     $reader = [System.IO.Compression.ZipFile]::OpenRead($zipPath)
     try {
@@ -129,6 +130,8 @@ try {
         $withBackslash = @($entries | Where-Object { $_.FullName.Contains('\') })
         $tops = @($entries | ForEach-Object { $_.FullName.Split('/')[0] } | Sort-Object -Unique)
         $hasExe = @($entries | Where-Object { $_.FullName -eq "mla/mla.exe" }).Count -gt 0
+        $hasInstallPs1 = @($entries | Where-Object { $_.FullName -eq "mla/install.ps1" }).Count -gt 0
+        $hasInstallBat = @($entries | Where-Object { $_.FullName -eq "mla/一键安装.bat" }).Count -gt 0
     }
     finally {
         $reader.Dispose()
@@ -144,6 +147,9 @@ try {
     }
     if (-not $hasExe) {
         throw "zip 内找不到 mla/mla.exe"
+    }
+    if (-not $hasInstallPs1 -or -not $hasInstallBat) {
+        throw "zip 内缺少一键安装入口（mla/install.ps1 与 mla/一键安装.bat 都必须存在，检查 build_exe.ps1 的复制步骤）"
     }
 
     # 5. SHA256：`<哈希>  <文件名>`，UTF-8 无 BOM + LF，跨平台校验工具都能直接读
