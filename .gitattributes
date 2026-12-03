@@ -1,6 +1,10 @@
 # 统一换行（避免 Windows 上 LF/CRLF 反复告警）
 * text=auto eol=lf
 
+# Windows 批处理必须 CRLF：cmd 对 LF 的容忍度不稳定
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
 # 二进制
 *.docx binary
 *.pptx binary
