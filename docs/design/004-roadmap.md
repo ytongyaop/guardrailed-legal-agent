@@ -7,6 +7,7 @@
 
 ```
 版本 v1.0.0（src/mla/__init__.py:8）
+界面    2026-12-10 完成视觉重构（纸面排版风，9 批），规格 docs/design/007-visual-redesign.md
 架构 FastAPI（src/mla/api/）+ Vue 3（web/，Vite + Element Plus），并打包为 Windows 桌面版（PyInstaller onedir）
 Python 测试 945 passed / 1 skipped（collect-only 946 条）
 覆盖率 90%（pytest --cov=mla --cov-report=term 的 TOTAL 行；CI 门槛 75%）
@@ -48,6 +49,7 @@ Python 测试 945 passed / 1 skipped（collect-only 946 条）
 - 1.0.0：首次启动向导三步：创建管理员 → 配置大模型 Key → 试跑示例合同；企业名留空自动创建「我的企业」（`SetupView.vue:50`）。
 - 1.0.0：Windows 桌面版：PyInstaller onedir + 禁止 UPX + 版本信息，`desktop.py` 用 `Server.run(sockets=[sock])` 消除端口竞争。
 - 1.0.0：免责提示（首次打开一次，可关闭）、隐私说明（`docs/privacy.md`）、杀软说明（`docs/anti-virus.md`）、`release.ps1`（zip + SHA256）。
+- 1.0.0 之后：前端视觉重构为「法律编辑风」（暖米纸面、衬线标题、细线分隔、无卡片无阴影），13 个页面 + exe 图标全部改造；判定逻辑、信息架构、data-testid 与全部测试保持不变（规格 007）。
 
 ## 3. 已知问题（按优先级）
 
@@ -66,6 +68,8 @@ Python 测试 945 passed / 1 skipped（collect-only 946 条）
 | 11 | `scripts/eval_qa.py:125` 产出 `evalsets/last_qa_eval.json`，但仓库内没有任何读取方（管理端评测页只读 `last_eval.json`）（未修） | 跑完 QA 评测看不到结果，等于白跑；要么接页面，要么明确标为离线产物 |
 | 12 | 三处版本号需人工同步：`src/mla/__init__.py:8`、`web/package.json:4`、`web/src/components/DisclaimerNotice.vue:18`（`ACK_VERSION`），无自动门禁 | 漏改一处，界面「关于」与免责提示的版本互相矛盾；免责提示对老用户会重弹或不弹 |
 | 13 | `docs/design/006` §3 的 `/setup` 页面说明仍写「只建管理员」（`:107`），未随三步向导更新 | 照规格重写会把向导砍回一步，把 Key 配置与试跑重新推给用户自己猜 |
+| 14 | 表单标签对比度约 3.4:1，低于 WCAG AA 4.5:1 | 视觉设计取舍；若需过无障碍审查，标签应改回近黑 |
+| 15 | 未打包中文字体，依赖系统宋体栈 | Windows 上若觉「字太轻」，需另立增量内嵌思源宋体子集（+4~6 MB） |
 
 ## 4. 0.3.0：已完成（凭据与数据路径重构）
 
