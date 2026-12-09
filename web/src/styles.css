@@ -980,28 +980,33 @@ body .result .el-card.page-card .section-title {
 
 /* ---------------------------------------------------------------- login + setup */
 
+/* Both entry pages are one centred sheet: 736px measure, hairline frame, 64/72
+ * padding. The frame only closes the page; hierarchy is carried by type, rules
+ * and air (007 §2). Auto margins centre the sheet but never clip it on a short
+ * viewport, which plain `align-items: center` would do. */
 .bare-page {
   display: flex;
-  align-items: center;
   justify-content: center;
   min-height: 100vh;
   padding: 32px;
   background: var(--mla-bg-page);
 }
 
-.bare-panel {
-  display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 40px;
-  align-items: center;
+.bare-sheet {
   width: 100%;
-  max-width: 880px;
+  max-width: 736px;
+  margin: auto 0;
+  padding: 64px 72px;
+  background: var(--mla-bg-surface);
+  border: 1px solid var(--mla-border-strong);
+  border-radius: 0;
 }
 
+/* Brand block: mark, product name, one letter-spaced line of scope (L1). */
 .bare-brand {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
 }
 
 .bare-logo {
@@ -1010,33 +1015,307 @@ body .result .el-card.page-card .section-title {
 }
 
 .bare-title {
-  margin: 0;
+  margin: 20px 0 0;
   font-family: var(--mla-font-serif);
-  font-size: 28px;
-  line-height: 38px;
-  font-weight: var(--mla-weight-semibold);
+  font-size: var(--mla-font-size-hero);
+  line-height: var(--mla-line-height-hero);
+  font-weight: var(--mla-weight-regular);
+  letter-spacing: 0.01em;
+  color: var(--mla-text-primary);
+  text-align: center;
+  text-wrap: balance;
 }
 
 .bare-subtitle {
-  margin: 12px 0 0;
-  font-family: var(--mla-font-serif);
+  max-width: 40em;
+  margin: 10px 0 0;
+  font-family: var(--mla-font-sans);
   font-size: var(--mla-font-size-small);
-  line-height: 26px;
+  line-height: var(--mla-line-height-small);
+  letter-spacing: 0.08em;
+  color: var(--mla-text-muted);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.bare-form {
+  max-width: var(--mla-form-max);
+  margin: 64px auto 0;
+}
+
+/* Tabs: two low-key words over a hairline; the active one gets a 1px near-black
+ * rule instead of a filled bar. */
+body .bare-tabs .el-tabs__header {
+  margin: 0 0 var(--mla-space-6);
+}
+
+body .bare-tabs .el-tabs__nav-wrap::after {
+  height: 1px;
+  background: var(--mla-border);
+}
+
+body .bare-tabs .el-tabs__item {
+  height: 40px;
+  padding: 0;
+  margin-right: var(--mla-space-6);
+  font-family: var(--mla-font-sans);
+  font-size: var(--mla-font-size-small);
+  font-weight: var(--mla-weight-regular);
   color: var(--mla-text-muted);
 }
 
-.bare-card {
-  padding: 28px;
-  background: var(--mla-bg-surface);
-  border: 1px solid var(--mla-border-strong);
-  border-radius: 0;
+body .bare-tabs .el-tabs__item:last-child {
+  margin-right: 0;
 }
 
-.bare-card h2 {
-  margin: 0 0 16px;
+body .bare-tabs .el-tabs__item:hover {
+  color: var(--mla-text-primary);
+}
+
+body .bare-tabs .el-tabs__item.is-active {
+  font-weight: var(--mla-weight-medium);
+  color: var(--mla-text-primary);
+}
+
+body .bare-tabs .el-tabs__active-bar {
+  height: 1px;
+  background: var(--mla-text-primary);
+}
+
+/* Form: small letter-spaced labels over 48px fields, as in L1 / S1. */
+body .bare-sheet .el-form-item {
+  margin-bottom: 20px;
+}
+
+body .bare-sheet .el-form-item__label {
+  padding: 0 0 var(--mla-space-2);
+  font-size: var(--mla-font-size-caption);
+  line-height: var(--mla-line-height-caption);
+  font-weight: var(--mla-weight-regular);
+  letter-spacing: 0.08em;
+  color: var(--mla-text-muted);
+}
+
+body .bare-sheet .el-input__wrapper,
+body .bare-sheet .el-select__wrapper {
+  min-height: var(--mla-control-height-large);
+}
+
+/* A form that follows small print gets its own air: otherwise the first label
+ * reads like the tail of the hint above it. */
+.bare-sheet .form-hint + .el-form {
+  margin-top: var(--mla-space-3);
+}
+
+body .bare-sheet .el-button {
+  height: var(--mla-control-height-large);
+  font-size: var(--mla-font-size-small);
+}
+
+/* Small print hugs its field: the default paragraph margins would push the
+ * step-1 action button past the fold at 900px tall. */
+.bare-sheet .form-hint {
+  margin: 0 0 var(--mla-space-2);
+}
+
+.bare-sheet .form-hint:last-child {
+  margin-bottom: 0;
+}
+
+.bare-submit {
+  width: 100%;
+}
+
+/* Text link: underline instead of a box, so it reads as prose not chrome.
+ * The .bare-sheet prefix keeps it above Element Plus' lazily injected
+ * `.el-button.is-text` rules (same-specificity ties are lost to later CSS). */
+body .bare-sheet .bare-link.el-button {
+  height: 24px;
+  padding: 0;
+  font-size: var(--mla-font-size-small);
+  font-weight: var(--mla-weight-regular);
+  color: var(--mla-text-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--mla-border-hover);
+  text-underline-offset: 3px;
+}
+
+body .bare-sheet .bare-link.el-button:hover,
+body .bare-sheet .bare-link.el-button:focus {
+  background: transparent;
+  color: var(--mla-text-primary);
+  text-decoration-color: var(--mla-text-primary);
+}
+
+.bare-link-row {
+  margin-top: var(--mla-space-5);
+  text-align: center;
+}
+
+/* Recovered commands sit under a rule: the page stops being a form here. */
+.bare-note {
+  margin-top: var(--mla-space-5);
+  padding-top: var(--mla-space-5);
+  border-top: 1px solid var(--mla-border);
+}
+
+.bare-note .mono-block:last-child {
+  margin-bottom: 0;
+}
+
+.bare-sheet-foot {
+  margin-top: var(--mla-space-6);
+  padding-top: var(--mla-space-5);
+  border-top: 1px solid var(--mla-border);
+  text-align: center;
+}
+
+.bare-sheet-foot .form-hint {
+  margin: 0 0 var(--mla-space-2);
+}
+
+/* ---------------------------------------------------------------- setup wizard */
+
+/* A 40px hero would out-shout the 32px step title, and the wizard needs the
+ * vertical budget; the masthead reuses the same mark at running-head weight. */
+.bare-masthead {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mla-space-3);
+}
+
+.bare-masthead-name {
   font-family: var(--mla-font-serif);
   font-size: var(--mla-font-size-section);
   line-height: var(--mla-line-height-section);
+  font-weight: var(--mla-weight-medium);
+  letter-spacing: 0.01em;
+}
+
+/* Steps: 1 - 2 - 3 between crop marks, counted by an <ol> so the order is real.
+ * Done and upcoming steps share the muted tone; only the current one is dark. */
+.setup-steps {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: var(--mla-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.setup-steps::before,
+.setup-steps::after {
+  content: '';
+  width: 1px;
+  height: 16px;
+  background: var(--mla-border-strong);
+}
+
+.setup-steps::before {
+  margin-right: var(--mla-space-5);
+}
+
+.setup-steps::after {
+  margin-left: var(--mla-space-5);
+}
+
+.setup-step {
+  display: flex;
+  align-items: center;
+}
+
+/* 48px hairline between steps. The 2px bottom margin lifts it 1px so it sits on
+ * the numerals' optical centre, not the line-box centre. */
+.setup-step + .setup-step::before {
+  content: '';
+  width: 48px;
+  height: 1px;
+  margin: 0 var(--mla-space-4) 2px;
+  background: var(--mla-border);
+}
+
+.setup-step-number {
+  min-width: 1.1em;
+  font-family: var(--mla-font-serif);
+  font-size: var(--mla-font-size-section);
+  line-height: 28px;
+  font-variant-numeric: tabular-nums;
+  color: var(--mla-text-muted);
+  text-align: center;
+  transition: color 140ms ease, font-size 140ms ease;
+}
+
+.setup-step.is-current .setup-step-number {
+  font-size: 22px;
+  color: var(--mla-text-primary);
+}
+
+/* Step names stay available to screen readers; the sheet shows numbers only. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.setup-body {
+  margin-top: var(--mla-space-5);
+}
+
+.setup-title {
+  margin: 0;
+  font-family: var(--mla-font-serif);
+  font-size: var(--mla-font-size-verdict);
+  line-height: var(--mla-line-height-verdict);
+  font-weight: var(--mla-weight-regular);
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.setup-lede {
+  margin: var(--mla-space-3) 0 var(--mla-space-4);
+  font-family: var(--mla-font-serif);
+  font-size: var(--mla-font-size-body);
+  line-height: var(--mla-line-height-body);
+  text-wrap: balance;
+}
+
+/* Footer: the skip link sits on the left, actions collect on the right (S1). */
+.setup-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--mla-space-3);
+  margin-top: var(--mla-space-5);
+}
+
+.setup-footer .bare-link.el-button {
+  margin-right: auto;
+}
+
+/* Runtime warnings travel with the page, not the 1100px shell: no side padding. */
+.bare-sheet .runtime-notice {
+  max-width: none;
+  padding: var(--mla-space-4) 0 0;
+}
+
+body .setup-footer .el-button--primary {
+  min-width: 160px;
+  padding: 0 var(--mla-space-6);
+}
+
+@media (max-width: 860px) {
+  .bare-sheet {
+    padding: var(--mla-space-6) var(--mla-space-5);
+  }
 }
 
 .onboarding-points {
@@ -1061,10 +1340,4 @@ body .result .el-card.page-card .section-title {
 
 .disclaimer-paragraph:last-child {
   margin-bottom: 0;
-}
-
-@media (max-width: 860px) {
-  .bare-panel {
-    grid-template-columns: 1fr;
-  }
 }

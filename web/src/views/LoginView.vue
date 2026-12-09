@@ -85,24 +85,18 @@ async function submitRegister(): Promise<void> {
 
 <template>
   <div class="bare-page">
-    <div class="bare-panel">
-      <div>
-        <div class="bare-brand">
-          <img class="bare-logo" src="/icons/icon-128.png" width="40" height="40" alt="系统标识" />
-          <h1 class="bare-title">小微企业用工风险辅助系统</h1>
-        </div>
+    <div class="bare-sheet">
+      <div class="bare-brand">
+        <img class="bare-logo" src="/icons/icon-128.png" width="40" height="40" alt="系统标识" />
+        <h1 class="bare-title">小微企业用工风险辅助系统</h1>
         <p class="bare-subtitle">
           核对劳动合同中的用工风险：只提示与法条存在冲突的地方，不判定违法或无效。
         </p>
-        <p v-if="needsAdmin" class="form-hint">本机还没有管理员账号，请先完成首次初始化。</p>
-        <el-button v-if="needsAdmin" text @click="router.push({ name: 'setup' })">
-          去初始化
-        </el-button>
       </div>
 
-      <div class="bare-card">
+      <div class="bare-form">
         <error-notice v-if="bootstrapError" :error="bootstrapError" />
-        <el-tabs v-model="activeTab">
+        <el-tabs v-model="activeTab" class="bare-tabs">
           <el-tab-pane label="登录" name="login">
             <el-form label-position="top" @submit.prevent="submitLogin">
               <el-form-item label="用户名">
@@ -124,12 +118,20 @@ async function submitRegister(): Promise<void> {
                 />
               </el-form-item>
               <error-notice v-if="loginError" :error="loginError" />
-              <el-button type="primary" :loading="submitting" data-testid="login-submit" @click="submitLogin">
+              <el-button
+                type="primary"
+                class="bare-submit"
+                :loading="submitting"
+                data-testid="login-submit"
+                @click="submitLogin"
+              >
                 登录
               </el-button>
             </el-form>
-            <el-button text @click="showForgot = !showForgot">忘记密码</el-button>
-            <div v-if="showForgot">
+            <div class="bare-link-row">
+              <el-button text class="bare-link" @click="showForgot = !showForgot">忘记密码</el-button>
+            </div>
+            <div v-if="showForgot" class="bare-note">
               <p class="form-hint">{{ FORGOT_PASSWORD_HEAD }}</p>
               <pre class="mono-block">{{ FORGOT_PASSWORD_RESET_CMD }}</pre>
               <p class="form-hint">{{ FORGOT_PASSWORD_TAIL }}</p>
@@ -155,10 +157,22 @@ async function submitRegister(): Promise<void> {
                 <el-input v-model="registerForm.enterprise_name" />
               </el-form-item>
               <error-notice v-if="registerError" :error="registerError" />
-              <el-button :loading="submitting" @click="submitRegister">注册</el-button>
+              <el-button
+                type="primary"
+                class="bare-submit"
+                :loading="submitting"
+                @click="submitRegister"
+              >
+                注册
+              </el-button>
             </el-form>
           </el-tab-pane>
         </el-tabs>
+
+        <div v-if="needsAdmin" class="bare-sheet-foot">
+          <p class="form-hint">本机还没有管理员账号，请先完成首次初始化。</p>
+          <el-button text class="bare-link" @click="router.push({ name: 'setup' })">去初始化</el-button>
+        </div>
       </div>
     </div>
   </div>
