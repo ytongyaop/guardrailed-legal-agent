@@ -301,7 +301,7 @@ watch(step, (current) => {
     <div class="bare-panel">
       <div>
         <div class="bare-brand">
-          <img class="bare-logo" src="/logo.svg" alt="系统标识" />
+          <img class="bare-logo" src="/icons/icon-128.png" width="40" height="40" alt="系统标识" />
           <h1 class="bare-title">首次使用</h1>
         </div>
         <p class="bare-subtitle">

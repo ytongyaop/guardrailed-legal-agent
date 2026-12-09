@@ -40,7 +40,7 @@ async function handleSignOut(): Promise<void> {
 <template>
   <aside class="sidebar">
     <div class="sidebar-brand">
-      <img class="sidebar-logo" src="/logo.svg" alt="系统标识" />
+      <img class="sidebar-logo" src="/icons/icon-64.png" width="28" height="28" alt="系统标识" />
       <span class="sidebar-brand-text">小微企业用工风险辅助系统</span>
     </div>
 

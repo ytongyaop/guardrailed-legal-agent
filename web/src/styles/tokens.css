@@ -1,0 +1,90 @@
+/* Design tokens: legal-editorial paper theme. Single source: docs/design/007-visual-redesign.md */
+
+:root {
+  /* colors */
+  --mla-bg-page: #f7f3ec;
+  --mla-bg-surface: #faf7f2;
+  --mla-bg-subtle: #f3eee6;
+  --mla-bg-selected: #efe8de;
+  --mla-text-primary: #1c1a17;
+  --mla-text-muted: #8a8178;
+  --mla-text-placeholder: #a39a90;
+  --mla-text-disabled: #b8afa5;
+  --mla-border: #e5ddd2;
+  --mla-border-strong: #ddd3c6;
+  --mla-border-subtle: #ece5db;
+  --mla-border-hover: #c8bbaa;
+  --mla-accent: #8b1a1a;
+  --mla-accent-hover: #6f1414;
+  --mla-accent-soft: #f6e3df;
+  --mla-success: #3e6044;
+  --mla-success-soft: #eaf1e7;
+  --mla-warning: #7a5a2e;
+  --mla-warning-soft: #f3ecdf;
+  --mla-info: #6f675f;
+  --mla-info-soft: #f0ece6;
+  --mla-button-bg: #1a1a1a;
+  --mla-button-bg-hover: #332f2b;
+  --mla-button-bg-active: #000000;
+  --mla-button-text: #ffffff;
+  --mla-focus: #1c1a17;
+  --mla-overlay: rgba(28, 26, 23, 0.32);
+
+  /* fonts */
+  --mla-font-serif: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
+  --mla-font-sans: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+  --mla-font-mono: Consolas, "Courier New", monospace;
+
+  /* layout */
+  --mla-sidebar-width: 236px;
+  --mla-content-max: 1100px;
+  --mla-form-max: 560px;
+  --mla-block-gap: 32px;
+
+  /* type scale */
+  --mla-font-size-caption: 12px;
+  --mla-line-height-caption: 20px;
+  --mla-font-size-nav: 13px;
+  --mla-line-height-nav: 22px;
+  --mla-font-size-small: 14px;
+  --mla-line-height-small: 24px;
+  --mla-font-size-body: 16px;
+  --mla-line-height-body: 30px;
+  --mla-font-size-section: 20px;
+  --mla-line-height-section: 30px;
+  --mla-font-size-page: 24px;
+  --mla-line-height-page: 36px;
+  --mla-font-size-verdict: 32px;
+  --mla-line-height-verdict: 44px;
+  --mla-font-size-hero: 40px;
+  --mla-line-height-hero: 52px;
+  --mla-font-size-fold-number: 32px;
+  --mla-line-height-fold-number: 40px;
+  --mla-weight-regular: 400;
+  --mla-weight-medium: 500;
+  --mla-weight-semibold: 600;
+
+  /* spacing */
+  --mla-space-1: 4px;
+  --mla-space-2: 8px;
+  --mla-space-3: 12px;
+  --mla-space-4: 16px;
+  --mla-space-5: 24px;
+  --mla-space-6: 32px;
+  --mla-space-7: 48px;
+  --mla-space-8: 64px;
+
+  /* radius / border / controls */
+  --mla-radius-none: 0;
+  --mla-radius-control: 4px;
+  --mla-radius-badge: 2px;
+  --mla-border-width: 1px;
+  --mla-shadow: none;
+  --mla-control-height: 40px;
+  --mla-control-height-small: 32px;
+  --mla-control-height-large: 48px;
+  --mla-progress-height: 2px;
+  --mla-verdict-dot-size: 16px;
+  --mla-empty-illustration-width: 152px;
+  --mla-empty-illustration-height: 128px;
+}
