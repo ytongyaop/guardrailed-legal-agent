@@ -100,7 +100,7 @@ onMounted(load)
         <el-alert v-if="flash" class="error-notice" type="success" :title="flash" :closable="false" />
         <el-alert v-if="hint" class="error-notice" type="error" :title="hint" :closable="false" />
 
-        <el-form label-width="120px" class="form-narrow" @submit.prevent="submit">
+        <el-form label-width="120px" class="form-narrow form-paper" @submit.prevent="submit">
           <el-form-item label="企业名称">
             <el-input v-model="form.name" placeholder="例如：某某科技有限公司" />
           </el-form-item>
@@ -134,16 +134,53 @@ onMounted(load)
       </template>
     </el-card>
 
-    <el-card v-if="hasEnterprise" class="page-card" shadow="never">
+    <el-card v-if="hasEnterprise" class="page-card danger-zone" shadow="never">
       <h2 class="page-title">删除企业档案</h2>
       <p class="page-caption">删除后企业信息与已保存合同一并移除，核对历史保留。</p>
       <error-notice v-if="deleteError" :error="deleteError" />
       <el-checkbox v-model="confirmDelete">我确认删除该企业档案</el-checkbox>
       <div class="page-actions">
-        <el-button type="danger" :disabled="!confirmDelete" :loading="deleting" @click="remove">
+        <el-button text type="danger" :disabled="!confirmDelete" :loading="deleting" @click="remove">
           确认删除
         </el-button>
       </div>
     </el-card>
   </section>
 </template>
+
+<style scoped>
+/* Danger zone (007 §2): separated by one hairline and carried by the warning
+ * sentence plus a red text button. No red panel, no filled block. */
+body .danger-zone {
+  padding-top: var(--mla-space-6);
+  border-top: 1px solid var(--mla-border);
+}
+
+/* The hairline above already closes the block, so the heading drops its own
+ * underline and keeps only the 20/30 serif setting. */
+body .danger-zone .page-title {
+  margin-bottom: var(--mla-space-2);
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+/* The consequence sentence is the load-bearing part of a danger zone: 14/24 in
+ * the body ink, not the 12/20 caption grey used for ordinary explanation. */
+body .danger-zone .page-caption {
+  margin-bottom: var(--mla-space-4);
+  font-size: var(--mla-font-size-small);
+  line-height: var(--mla-line-height-small);
+  color: var(--mla-text-primary);
+}
+
+.danger-zone .page-actions {
+  margin-top: var(--mla-space-3);
+}
+
+/* A lone text action aligns its text with the block, not with its own padding. */
+body .danger-zone .page-actions .el-button {
+  padding-left: 0;
+  padding-right: 0;
+}
+</style>
+

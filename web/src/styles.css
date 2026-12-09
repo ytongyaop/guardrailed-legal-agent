@@ -203,6 +203,39 @@ h4 {
   max-width: var(--mla-form-max);
 }
 
+/* Batches 6-7: one form spec for 企业档案 / 合同管理 / 设置.
+ * 560px measure, 14/22 muted labels that centre against the 40px controls, 20px
+ * between rows. Labels stay right-aligned so the control column never jogs, and
+ * the label height goes back to auto so a wrapped label centres as a block.
+ * The `body` prefix keeps these above Element Plus' lazily injected form CSS. */
+body .form-paper .el-form-item {
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+body .form-paper .el-form-item__label {
+  height: auto;
+  padding-right: var(--mla-space-4);
+  font-size: var(--mla-font-size-small);
+  line-height: var(--mla-line-height-nav);
+  font-weight: var(--mla-weight-regular);
+  color: var(--mla-text-muted);
+}
+
+/* Buttons on these pages match the 40px control height: Element Plus' default
+ * 32px reads undersized next to the fields it sits under. */
+body .form-paper .el-button,
+body .settings-page .el-button,
+body .danger-zone .el-button {
+  height: var(--mla-control-height);
+}
+
+/* Element Plus leaves a default-sized select at 32px (its base rule) while the
+ * inputs take --el-component-size (40px); a form row must be one height. */
+body .form-paper .el-select__wrapper {
+  min-height: var(--mla-control-height);
+}
+
 .mono-block {
   margin: 0 0 12px;
   padding: 12px 14px;
@@ -993,6 +1026,25 @@ body .result .el-card.page-card .section-title {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+/* ---------------------------------------------------------------- contracts */
+/* The search is one line of chrome, not a panel: input then button, 8px apart. */
+
+.contracts-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mla-space-2);
+  margin: 0 0 var(--mla-space-3);
+}
+
+/* `body` prefix: Element Plus sets `.el-input { width: 100% }` from a lazily
+ * injected chunk, which would push the button onto a second line. */
+body .contracts-search {
+  flex: 0 0 auto;
+  width: 360px;
+  max-width: 100%;
 }
 
 /* Trend block: the fold summary doubles as the section heading, so it keeps the

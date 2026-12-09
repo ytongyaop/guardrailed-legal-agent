@@ -300,6 +300,28 @@ body .history-table th.el-table__cell {
   line-height: var(--mla-line-height-caption);
 }
 
+/* Contracts table reuses the history rules (transparent, one warm hairline per row).
+ * File names read as the row's name in serif; counts and timestamps stay sans in
+ * the muted ink, and both numeric columns line up on tabular figures. */
+body .contracts-table .contract-name {
+  margin: 0;
+  font-family: var(--mla-font-serif);
+  font-size: var(--mla-font-size-body);
+  line-height: 26px;
+  font-weight: var(--mla-weight-medium);
+  word-break: break-word;
+}
+
+body .contracts-table td.contract-count .cell,
+body .contracts-table td.contract-time .cell {
+  font-variant-numeric: tabular-nums;
+  color: var(--mla-text-muted);
+}
+
+body .contracts-table td.contract-time .cell {
+  font-size: var(--mla-font-size-caption);
+}
+
 /* Poppers: dropdowns and tooltips are teleported, keep this global */
 body .el-popper,
 body .el-select-dropdown,

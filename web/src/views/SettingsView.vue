@@ -37,13 +37,25 @@ const EMBEDDING_STORAGE_NOTE =
   '阿里云百炼 Key 与上面的大模型 Key 存在同一个凭据文件里，同样不会回显。'
 const BAILIAN_CONSOLE_URL = 'https://bailian.console.aliyun.com/'
 
-/** 数据与隐私说明（1.0.0 公开分发）：纯展示，不加外链——exe 用户可能离线打开页面。 */
-const PRIVACY_LINES: readonly string[] = [
-  '合同正文：只在你点击“开始核对”时发送到你配置的模型服务商（如 DeepSeek、阿里云百炼）用于分析。',
-  '本地存储：账号、企业、合同与核对记录保存在本机的 %LOCALAPPDATA%\\mla\\；删除该目录即清空。',
-  'API Key：只保存在本机的 auth.json，不会上传，界面上也不回显。',
-  '使用统计：本工具不收集使用统计，也不上报任何遥测数据。',
+/** 数据与隐私说明（1.0.0 公开分发）：纯展示，不加外链——exe 用户可能离线打开页面。
+ *  路径单独成段用等宽字体，读起来是机器值而不是正文。 */
+type PrivacyLine = { lead: string; body: string; code?: string; tail?: string }
+
+const PRIVACY_LINES: readonly PrivacyLine[] = [
+  {
+    lead: '合同正文：',
+    body: '只在你点击“开始核对”时发送到你配置的模型服务商（如 DeepSeek、阿里云百炼）用于分析。',
+  },
+  {
+    lead: '本地存储：',
+    body: '账号、企业、合同与核对记录保存在本机的',
+    code: '%LOCALAPPDATA%\\mla\\',
+    tail: '；删除该目录即清空。',
+  },
+  { lead: 'API Key：', body: '只保存在本机的', code: 'auth.json', tail: '，不会上传，界面上也不回显。' },
+  { lead: '使用统计：', body: '本工具不收集使用统计，也不上报任何遥测数据。' },
 ]
+
 
 const session = useSession()
 const admin = computed(() => isAdmin())
@@ -198,7 +210,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="page">
+  <section class="page settings-page">
     <page-header title="设置" />
 
     <el-card v-if="admin" class="page-card" shadow="never">
@@ -215,7 +227,7 @@ onMounted(() => {
         />
         <p class="page-caption">{{ model?.status_line ?? '尚未读取到模型状态' }}</p>
 
-        <el-form label-width="120px" class="form-narrow">
+        <el-form label-width="160px" class="form-narrow form-paper">
           <el-form-item label="服务商">
             <el-select v-model="provider" placeholder="请选择服务商">
               <el-option
@@ -229,20 +241,20 @@ onMounted(() => {
         </el-form>
 
         <template v-if="!configured || editing">
-          <el-form label-width="120px" class="form-narrow" @submit.prevent="saveKey">
+          <el-form label-width="160px" class="form-narrow form-paper" @submit.prevent="saveKey">
             <el-form-item :label="`${activeProvider?.display_name ?? 'DeepSeek'} API Key`">
-              <el-input
-                v-model="keyInput"
-                :type="keyVisible ? 'text' : 'password'"
-                placeholder="粘贴 DeepSeek API Key"
-                autocomplete="off"
-              />
-            </el-form-item>
-            <el-form-item>
-              <el-checkbox v-model="keyVisible">显示</el-checkbox>
+              <div class="key-field">
+                <el-input
+                  v-model="keyInput"
+                  :type="keyVisible ? 'text' : 'password'"
+                  placeholder="粘贴 DeepSeek API Key"
+                  autocomplete="off"
+                />
+                <el-checkbox v-model="keyVisible" class="key-reveal">显示</el-checkbox>
+              </div>
             </el-form-item>
             <el-alert v-if="keyHint" class="error-notice" type="error" :title="keyHint" :closable="false" />
-            <div class="page-actions">
+            <div class="page-actions page-actions--indent">
               <el-button type="primary" :loading="modelTask.loading.value" @click="saveKey">
                 测试并保存
               </el-button>
@@ -256,40 +268,44 @@ onMounted(() => {
         </template>
 
         <template v-else>
-          <div class="page-actions">
+          <div class="page-actions page-actions--indent">
             <el-button :loading="modelTask.loading.value" @click="editing = true">更改 Key</el-button>
             <el-button :loading="modelTask.loading.value" @click="testKey">测试连接</el-button>
           </div>
         </template>
 
         <p class="form-hint">{{ KEY_STORAGE_NOTE }}</p>
+      </template>
+    </el-card>
 
-        <h3 class="section-title">向量检索 Key（可选）</h3>
-        <p class="page-caption" data-testid="embedding-status">
-          {{ model?.embedding.fallback_text ?? '尚未读取到向量检索状态' }}
-        </p>
-        <p class="form-hint">{{ EMBEDDING_IMPACT }}</p>
-        <p class="form-hint">
-          获取地址：
-          <a :href="BAILIAN_CONSOLE_URL" target="_blank" rel="noopener">阿里云百炼控制台</a>
-        </p>
-        <error-notice v-if="embeddingTask.error.value" :error="embeddingTask.error.value" />
-        <el-alert
-          v-if="embeddingFlash"
-          class="error-notice"
-          type="success"
-          :title="embeddingFlash"
-          :closable="false"
-        />
-        <el-alert
-          v-if="embeddingHint"
-          class="error-notice"
-          type="error"
-          :title="embeddingHint"
-          :closable="false"
-        />
-        <el-form label-width="160px" class="form-narrow" @submit.prevent="saveEmbedding">
-          <el-form-item label="阿里云百炼 API Key">
+    <el-card v-if="admin" class="page-card" shadow="never">
+      <h2 class="page-title">向量检索 Key（可选）</h2>
+      <p class="page-caption" data-testid="embedding-status">
+        {{ model?.embedding.fallback_text ?? '尚未读取到向量检索状态' }}
+      </p>
+      <p class="form-hint">{{ EMBEDDING_IMPACT }}</p>
+      <p class="form-hint">
+        获取地址：
+        <a :href="BAILIAN_CONSOLE_URL" target="_blank" rel="noopener">阿里云百炼控制台</a>
+      </p>
+      <error-notice v-if="embeddingTask.error.value" :error="embeddingTask.error.value" />
+      <el-alert
+        v-if="embeddingFlash"
+        class="error-notice"
+        type="success"
+        :title="embeddingFlash"
+        :closable="false"
+      />
+      <el-alert
+        v-if="embeddingHint"
+        class="error-notice"
+        type="error"
+        :title="embeddingHint"
+        :closable="false"
+      />
+      <el-form label-width="160px" class="form-narrow form-paper" @submit.prevent="saveEmbedding">
+        <el-form-item label="阿里云百炼 API Key">
+          <div class="key-field">
             <el-input
               v-model="embeddingInput"
               :type="embeddingVisible ? 'text' : 'password'"
@@ -297,38 +313,36 @@ onMounted(() => {
               autocomplete="off"
               data-testid="embedding-key"
             />
-          </el-form-item>
-          <el-form-item>
-            <el-checkbox v-model="embeddingVisible">显示</el-checkbox>
-          </el-form-item>
-          <div class="page-actions">
-            <el-button
-              type="primary"
-              :loading="embeddingTask.loading.value"
-              data-testid="save-embedding"
-              @click="saveEmbedding"
-            >
-              测试并保存
-            </el-button>
-            <el-button
-              v-if="model?.embedding.configured"
-              text
-              type="danger"
-              @click="embeddingClearVisible = true"
-            >
-              清除此 Key
-            </el-button>
+            <el-checkbox v-model="embeddingVisible" class="key-reveal">显示</el-checkbox>
           </div>
-        </el-form>
-        <p class="form-hint">{{ EMBEDDING_STORAGE_NOTE }}</p>
-      </template>
+        </el-form-item>
+        <div class="page-actions page-actions--indent">
+          <el-button
+            type="primary"
+            :loading="embeddingTask.loading.value"
+            data-testid="save-embedding"
+            @click="saveEmbedding"
+          >
+            测试并保存
+          </el-button>
+          <el-button
+            v-if="model?.embedding.configured"
+            text
+            type="danger"
+            @click="embeddingClearVisible = true"
+          >
+            清除此 Key
+          </el-button>
+        </div>
+      </el-form>
+      <p class="form-hint">{{ EMBEDDING_STORAGE_NOTE }}</p>
     </el-card>
 
     <el-card class="page-card" shadow="never">
       <h2 class="page-title">界面设置</h2>
       <error-notice v-if="uiTask.error.value" :error="uiTask.error.value" />
       <el-alert v-if="uiFlash" class="error-notice" type="success" :title="uiFlash" :closable="false" />
-      <el-form label-width="200px">
+      <el-form label-width="200px" class="form-narrow form-paper">
         <el-form-item :label="SHOW_QUERY_PATH_LABEL">
           <el-switch v-model="showQueryPath" @change="toggleShowQueryPath" />
         </el-form-item>
@@ -338,7 +352,7 @@ onMounted(() => {
 
     <el-card class="page-card" shadow="never">
       <h2 class="page-title">账号设置</h2>
-      <el-form label-width="120px" class="form-narrow">
+      <el-form label-width="160px" class="form-narrow form-paper">
         <el-form-item label="用户名">
           <el-input :model-value="session.user?.username ?? ''" disabled />
         </el-form-item>
@@ -358,7 +372,7 @@ onMounted(() => {
         :title="accountHint"
         :closable="false"
       />
-      <el-form label-width="120px" class="form-narrow" @submit.prevent="submitPassword">
+      <el-form label-width="160px" class="form-narrow form-paper" @submit.prevent="submitPassword">
         <el-form-item label="当前密码">
           <el-input
             v-model="account.current_password"
@@ -393,7 +407,11 @@ onMounted(() => {
 
     <el-card class="page-card" shadow="never">
       <h2 class="page-title">数据与隐私</h2>
-      <p v-for="line in PRIVACY_LINES" :key="line" class="privacy-line">{{ line }}</p>
+      <ul class="privacy-list">
+        <li v-for="line in PRIVACY_LINES" :key="line.lead" class="privacy-line">
+          <span class="privacy-lead">{{ line.lead }}</span><span>{{ line.body }}<code v-if="line.code" class="privacy-code">{{ line.code }}</code>{{ line.tail ?? '' }}</span>
+        </li>
+      </ul>
     </el-card>
 
     <el-dialog v-model="clearVisible" title="确认清除" width="460px">
@@ -419,13 +437,74 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.privacy-line {
-  margin: 0 0 8px;
-  font-size: 13px;
-  line-height: 1.7;
+/* Settings is one 560px column per block: the section rule runs the full measure,
+ * everything under it stops at the form width. */
+.settings-page .page-caption,
+.settings-page .form-hint,
+.settings-page .error-notice {
+  max-width: var(--mla-form-max);
 }
 
-.privacy-line:last-child {
-  margin-bottom: 0;
+.settings-page .form-hint {
+  margin: var(--mla-space-2) 0 0;
+}
+
+/* Two small-print paragraphs in a row (impact + storage) need more than 8px,
+ * otherwise they merge into one grey block. */
+.settings-page .form-hint + .form-hint {
+  margin-top: var(--mla-space-3);
+}
+
+/* Key field: the reveal checkbox ends the input row instead of taking a form row
+ * of its own, so the label stays centred on a single 40px line. */
+.settings-page .key-field {
+  display: flex;
+  align-items: center;
+  gap: var(--mla-space-3);
+  width: 100%;
+}
+
+.settings-page .key-reveal {
+  flex: 0 0 auto;
+  height: 24px;
+  margin-right: 0;
+}
+
+/* Action rows sit in the field column, not at the block edge: the offset equals
+ * the form label width (all key forms use 160px; 界面设置 uses 200px and has no
+ * action row). */
+.settings-page .page-actions--indent {
+  padding-left: 160px;
+}
+
+/* Privacy: four statements at 14/26; paths stay mono so they read as values. */
+.privacy-list {
+  max-width: var(--mla-form-max);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.privacy-line {
+  margin: 0;
+  font-family: var(--mla-font-serif);
+  font-size: var(--mla-font-size-small);
+  line-height: 26px;
+  color: var(--mla-text-primary);
+  text-wrap: pretty;
+}
+
+.privacy-line + .privacy-line {
+  margin-top: var(--mla-space-3);
+}
+
+.privacy-lead {
+  color: var(--mla-text-muted);
+}
+
+.privacy-code {
+  font-family: var(--mla-font-mono);
+  font-size: 13px;
+  color: var(--mla-text-primary);
 }
 </style>

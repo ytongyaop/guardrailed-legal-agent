@@ -18,6 +18,7 @@ import ErrorNotice from '@/components/ErrorNotice.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { useAsyncTask } from '@/composables/asyncTask'
 import { useSession } from '@/stores/session'
+import { formatDateTime } from '@/utils/format'
 
 const PAGE_SIZE = 20
 
@@ -97,12 +98,12 @@ onMounted(load)
     />
 
     <el-card class="page-card" shadow="never">
-      <div class="page-actions">
+      <div class="contracts-toolbar">
         <el-input
           v-model="keyword"
+          class="contracts-search"
           placeholder="搜索（文件名或正文），例如：试用期"
           clearable
-          style="max-width: 360px"
           @keyup.enter="search"
           @clear="search"
         />
@@ -116,10 +117,16 @@ onMounted(load)
       <el-skeleton v-if="loading && items.length === 0" :rows="4" animated />
       <el-empty v-else-if="items.length === 0" description="还没有保存过合同；在合同核对里粘贴或上传后会自动存档。" />
       <template v-else>
-        <el-table :data="items" style="width: 100%">
-          <el-table-column prop="filename" label="文件名" min-width="260" show-overflow-tooltip />
-          <el-table-column prop="char_count" label="字数" width="90" />
-          <el-table-column prop="uploaded_at" label="上传时间" width="200" />
+        <el-table class="history-table contracts-table" :data="items" style="width: 100%">
+          <el-table-column label="文件名" min-width="260">
+            <template #default="{ row }">
+              <p class="contract-name">{{ (row as ContractSummary).filename }}</p>
+            </template>
+          </el-table-column>
+          <el-table-column prop="char_count" label="字数" width="90" align="right" class-name="contract-count" />
+          <el-table-column label="上传时间" width="200" class-name="contract-time">
+            <template #default="{ row }">{{ formatDateTime((row as ContractSummary).uploaded_at) }}</template>
+          </el-table-column>
           <el-table-column label="操作" width="160">
             <template #default="{ row }">
               <el-button text type="primary" @click="openDetail(row as ContractSummary)">查看</el-button>
@@ -128,7 +135,7 @@ onMounted(load)
           </el-table-column>
         </el-table>
         <el-pagination
-          class="page-card"
+          class="history-pagination"
           layout="prev, pager, next"
           :total="total"
           :page-size="PAGE_SIZE"
@@ -138,8 +145,8 @@ onMounted(load)
       </template>
     </el-card>
 
-    <el-dialog v-model="detailVisible" :title="detail?.filename ?? '合同原文'" width="760px">
-      <pre class="mono-block contract-text">{{ detail?.text ?? '' }}</pre>
+    <el-dialog v-model="detailVisible" :title="detail?.filename ?? '合同原文'" width="min(880px, 88vw)">
+      <pre class="mono-block contract-text contract-dialog-text">{{ detail?.text ?? '' }}</pre>
       <template #footer>
         <el-button @click="detailVisible = false">收起原文</el-button>
       </template>
@@ -154,3 +161,15 @@ onMounted(load)
     </el-dialog>
   </section>
 </template>
+
+<style scoped>
+/* Original contract text: mono, scrolls inside the dialog, never widens it.
+ * Long unbroken runs wrap (`.mono-block` breaks words) and the box caps at 58vh
+ * so a full contract stays a reading pane instead of pushing the footer off. */
+body .contract-dialog-text {
+  max-height: min(58vh, 520px);
+  font-size: 13px;
+  line-height: 22px;
+}
+</style>
+
