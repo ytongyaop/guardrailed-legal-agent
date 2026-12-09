@@ -224,10 +224,6 @@ h4 {
   min-height: 280px;
 }
 
-.contract-input textarea {
-  min-height: 360px;
-}
-
 /* ---------------------------------------------------------------- notices */
 
 .runtime-notice {
@@ -265,16 +261,25 @@ h4 {
 
 /* ---------------------------------------------------------------- check + result */
 
-.check-layout {
-  display: grid;
-  grid-template-columns: minmax(340px, 1fr) minmax(520px, 1.9fr);
-  gap: var(--mla-block-gap);
-  align-items: start;
+/* The two-column page needs a wider measure than body copy:
+   input column 380-412px, 32px gutter, result column 700px and up. */
+.check-page {
+  max-width: calc(var(--mla-content-max) + 80px);
 }
 
-@media (max-width: 1180px) {
+.check-layout {
+  display: grid;
+  /* 0.56fr lands near 398px at 1440 with a 700px+ result column; never below 380px.
+     The input column therefore stops growing instead of stretching on wide screens. */
+  grid-template-columns: minmax(380px, 0.56fr) minmax(0, 1fr);
+  gap: var(--mla-block-gap);
+  align-items: stretch;
+}
+
+/* Collapse only below the supported minimum viewport; 1366 keeps two columns. */
+@media (max-width: 1080px) {
   .check-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -291,24 +296,173 @@ h4 {
   margin-top: 0;
 }
 
+/* The result panel fills the row height so the empty state can sit centred. */
+.check-main > .result-card {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.check-main > .result-card > .el-card__body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
 .source-switch {
-  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--mla-space-5);
+  margin-bottom: var(--mla-space-4);
+  padding-bottom: var(--mla-space-3);
+  border-bottom: 1px solid var(--mla-border);
+}
+
+.source-switch .el-radio {
+  height: 28px;
+  margin-right: 0;
+}
+
+/* Contract body reads like paper: serif, 16/28, hairline box, 16px padding.
+   Element Plus writes min-height inline from the rows count, so this one property
+   needs !important; the rows prop only sets the initial comfortable height. */
+.contract-input .el-textarea__inner {
+  min-height: 360px !important;
+  padding: var(--mla-space-4);
+  font-family: var(--mla-font-serif);
+  font-size: var(--mla-font-size-body);
+  line-height: 28px;
+  border-radius: 2px;
+  resize: vertical;
 }
 
 .hidden-file {
   display: none;
 }
 
+/* Options sit between two hairlines; hints hang under the label text. */
 .check-options {
-  margin: 12px 0 4px;
+  margin: 0 0 var(--mla-space-4);
+  padding: var(--mla-space-3) 0;
+  border-top: 1px solid var(--mla-border);
+  border-bottom: 1px solid var(--mla-border);
+}
+
+.check-options .el-checkbox {
+  height: 24px;
+  margin-right: 0;
+}
+
+.check-options .form-hint {
+  margin: 0 0 var(--mla-space-3);
+  padding-left: 22px;
+}
+
+.check-options .form-hint:last-child {
+  margin-bottom: 0;
+}
+
+.check-submit.el-button {
+  height: 44px;
+  min-width: 228px;
+  padding: 0 24px;
+  font-size: var(--mla-font-size-small);
 }
 
 .job-progress {
-  padding: 4px 0 8px;
+  padding: var(--mla-space-1) 0 0;
 }
 
 .job-status {
-  margin: 0 0 12px;
+  margin: 0 0 var(--mla-space-3);
+  font-family: var(--mla-font-sans);
+  font-size: var(--mla-font-size-caption);
+  line-height: var(--mla-line-height-caption);
+  letter-spacing: 0.08em;
+  color: var(--mla-text-muted);
+}
+
+/* Indeterminate progress: no percentage is ever shown, the job DTO has none.
+   A 38% segment sweeps across the 2px track and back. */
+.progress-track {
+  position: relative;
+  height: var(--mla-progress-height);
+  overflow: hidden;
+  background: var(--mla-border-subtle);
+}
+
+.progress-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 38%;
+  background: var(--mla-accent);
+  animation: progress-sweep 1.6s ease-in-out infinite;
+}
+
+@keyframes progress-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(263%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+/* Reduced motion: a static partial bar, still no fake percentage. */
+@media (prefers-reduced-motion: reduce) {
+  .progress-bar {
+    width: 40%;
+    transform: none;
+    animation: none;
+  }
+}
+
+.result-empty {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mla-space-5);
+  min-height: 460px;
+  padding: var(--mla-space-6) 0;
+  text-align: center;
+}
+
+.result-empty-art {
+  display: block;
+  width: var(--mla-empty-illustration-width);
+  height: var(--mla-empty-illustration-height);
+  color: var(--mla-border-hover);
+}
+
+.result-empty-art .art-line {
+  stroke: currentColor;
+  stroke-width: 1;
+}
+
+.result-empty-art .art-line--rule,
+.result-empty-art .art-line--axis {
+  stroke: var(--mla-border-strong);
+}
+
+/* The placeholder panel keeps the framed sheet from I1 / I2; a finished result
+   stays unframed so its blocks keep ruling instead of floating in a card. */
+.result-card:has(.result-empty),
+.result-card:has(.job-progress) {
+  padding: var(--mla-space-6);
+  background: var(--mla-bg-surface);
+  border: 1px solid var(--mla-border);
+}
+
+.result-empty-text {
+  max-width: 32em;
+  margin: 0;
   font-family: var(--mla-font-sans);
   font-size: var(--mla-font-size-small);
   line-height: var(--mla-line-height-small);

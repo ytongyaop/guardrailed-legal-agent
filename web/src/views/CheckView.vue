@@ -445,17 +445,18 @@ onBeforeUnmount(() => {
         />
         <el-card v-else class="page-card" shadow="never" data-testid="check-form">
           <h3 class="section-title">合同输入</h3>
+          <!-- Three native radios stay in this exact order: specs index them (text / file / history) -->
           <el-radio-group v-model="input.source" class="source-switch" @change="onSourceChange">
-            <el-radio-button value="text">粘贴文本</el-radio-button>
-            <el-radio-button value="file">上传文件</el-radio-button>
-            <el-radio-button value="history">从历史合同选择</el-radio-button>
+            <el-radio value="text">粘贴文本</el-radio>
+            <el-radio value="file">上传文件</el-radio>
+            <el-radio value="history">从历史合同选择</el-radio>
           </el-radio-group>
 
           <template v-if="input.source === 'text'">
             <el-input
               v-model="input.text"
               type="textarea"
-              :rows="16"
+              :rows="12"
               class="contract-input"
               placeholder="把劳动合同正文粘贴到这里……"
               data-testid="contract-text"
@@ -481,7 +482,7 @@ onBeforeUnmount(() => {
               v-if="input.text"
               v-model="input.text"
               type="textarea"
-              :rows="16"
+              :rows="12"
               class="contract-input"
               data-testid="parsed-text"
             />
@@ -523,7 +524,13 @@ onBeforeUnmount(() => {
           <p class="page-caption">核对时会把合同正文发送至模型服务用于抽取关键条款；合同可能含姓名等信息，请确认已获授权。</p>
           <p v-if="formNotice" class="page-caption" data-testid="form-notice">{{ formNotice }}</p>
           <div class="page-actions">
-            <el-button type="primary" :loading="busy" data-testid="start-check" @click="startCheck">
+            <el-button
+              class="check-submit"
+              type="primary"
+              :loading="busy"
+              data-testid="start-check"
+              @click="startCheck"
+            >
               开始核对
             </el-button>
           </div>
@@ -541,9 +548,9 @@ onBeforeUnmount(() => {
       <div class="check-main">
         <model-setup-guide v-if="needsModelSetup" data-testid="model-setup-guide" />
         <el-card class="page-card result-card" shadow="never">
-          <div v-if="restoring && detail === null" class="job-progress" data-testid="restore-loading">
+          <div v-if="restoring && detail === null" class="job-progress" data-testid="restore-loading" role="status">
             <p class="job-status">正在读取这次核对的结果……</p>
-            <el-skeleton :rows="5" animated />
+            <div class="progress-track" aria-hidden="true"><span class="progress-bar"></span></div>
           </div>
           <error-notice
             v-else-if="restoreFailure"
@@ -551,9 +558,9 @@ onBeforeUnmount(() => {
             data-testid="restore-error"
             @retry="retryRestore"
           />
-          <div v-else-if="busy" class="job-progress" data-testid="job-progress">
+          <div v-else-if="busy" class="job-progress" data-testid="job-progress" role="status">
             <p class="job-status">{{ jobStatusText(job) }}</p>
-            <el-skeleton :rows="5" animated />
+            <div class="progress-track" aria-hidden="true"><span class="progress-bar"></span></div>
           </div>
           <error-notice v-else-if="jobFailure" :error="jobFailure" data-testid="job-error" @retry="startCheck" />
           <result-view
@@ -567,9 +574,28 @@ onBeforeUnmount(() => {
             </template>
           </result-view>
           <p v-else-if="awaiting" class="page-caption">先在左侧补齐追问事项，答完自动重新核对，结果显示在这里。</p>
-          <p v-else class="page-caption" data-testid="result-placeholder">
-            左侧粘贴或选择一份合同，点击开始核对，结果显示在这里。
-          </p>
+          <div v-else class="result-empty">
+            <!-- Inline line-art: a sheet with a folded corner, three rules and a proofing axis.
+                 Decorative only (aria-hidden); the caption below carries the meaning. -->
+            <svg
+              class="result-empty-art"
+              width="152"
+              height="128"
+              viewBox="0 0 152 128"
+              fill="none"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path class="art-line art-line--sheet" d="M38.5 8.5H96L114.5 27V96.5H38.5Z" />
+              <path class="art-line art-line--sheet" d="M96 8.5V27H114.5" />
+              <path class="art-line art-line--rule" d="M52.5 42.5H100.5M52.5 54.5H100.5M52.5 66.5H82.5" />
+              <path class="art-line art-line--axis" d="M20.5 110.5H129.5" />
+              <circle class="art-line art-line--rule" cx="133.5" cy="110.5" r="4" />
+            </svg>
+            <p class="result-empty-text" data-testid="result-placeholder">
+              左侧粘贴或选择一份合同，点击开始核对，结果显示在这里。
+            </p>
+          </div>
         </el-card>
       </div>
     </div>
