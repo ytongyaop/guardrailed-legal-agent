@@ -38,55 +38,59 @@ const note = computed(() => {
 
 <template>
   <article
-    class="finding-card"
+    :class="['finding-card', isConflict ? 'finding-card--conflict' : '']"
     data-testid="finding-card"
     :data-path="finding.path"
     :data-certainty="certainty"
     :data-impact="finding.impact ?? ''"
   >
-    <header class="finding-head">
-      <el-tag :type="isConflict ? 'danger' : 'info'" size="small" effect="dark">
+    <!-- 徽标占左侧一列，与正文首行同排（不再是独占一行的表头） -->
+    <div class="finding-badges">
+      <el-tag :type="isConflict ? 'danger' : 'warning'" size="small" effect="light">
         {{ certainty || '待确认' }}
       </el-tag>
-      <el-tag v-if="finding.display_marker" type="warning" size="small" effect="plain" data-testid="finding-marker">
+      <el-tag v-if="finding.display_marker" type="warning" size="small" effect="light" data-testid="finding-marker">
         {{ finding.display_marker }}
       </el-tag>
       <!-- 第三层：来源与内部等级随 process 一起出现/消失 -->
       <template v-if="finding.process">
-        <el-tag type="info" size="small" effect="plain" data-testid="finding-source">
+        <el-tag type="info" size="small" effect="light" data-testid="finding-source">
           来源：{{ finding.process.source_label }}
         </el-tag>
         <el-tag v-if="finding.process.grade" type="info" size="small" effect="plain">等级 {{ finding.process.grade }}</el-tag>
       </template>
-    </header>
+    </div>
 
-    <p v-if="isRule" class="finding-claim"><strong>{{ finding.finding }}</strong></p>
-    <template v-else>
-      <p v-if="showSpan" class="finding-span">
-        条款片段（正文第 {{ finding.clause_ref }} 段）：{{ finding.span_preview }}
-      </p>
-      <p v-else-if="noSpan" class="finding-caption" data-testid="finding-span-none">
-        （程序数值校验，无对应条款片段）
-      </p>
-      <fold-box v-if="finding.span_expansible" title="查看条款原文" testid="span-fold">
+    <div class="finding-body">
+      <p v-if="isRule" class="finding-claim">{{ finding.finding }}</p>
+      <template v-else>
+        <p v-if="showSpan" class="finding-quote">
+          <span class="finding-quote-label">条款片段（正文第 {{ finding.clause_ref }} 段）：</span>{{ finding.span_preview }}
+        </p>
+        <p v-else-if="noSpan" class="finding-none" data-testid="finding-span-none">
+          （程序数值校验，无对应条款片段）
+        </p>
+        <p v-if="finding.finding" class="finding-reason"><span class="finding-reason-label">理由：</span>{{ finding.finding }}</p>
+      </template>
+
+      <fold-box v-if="finding.span_expansible" class="finding-fold" title="查看条款原文" testid="span-fold">
         <p class="fold-text">{{ finding.evidence_text }}</p>
       </fold-box>
-      <p v-if="finding.finding" class="finding-reason"><strong>理由</strong>：{{ finding.finding }}</p>
-    </template>
 
-    <p v-if="finding.statutes.length" class="finding-statutes" data-testid="finding-statutes">
-      <span>依据：</span>
-      <span
-        v-for="(row, index) in finding.statutes"
-        :key="row.id"
-        class="statute-label"
-        data-testid="statute-label"
-        >{{ row.label }}<template v-if="index < finding.statutes.length - 1">、</template></span
-      >
-    </p>
-    <statute-fold v-for="row in finding.statutes" :key="`${row.id}-text`" :statute="row" />
+      <p v-if="finding.statutes.length" class="finding-statutes" data-testid="finding-statutes">
+        <span>依据：</span>
+        <span
+          v-for="(row, index) in finding.statutes"
+          :key="row.id"
+          class="statute-label"
+          data-testid="statute-label"
+          >{{ row.label }}<template v-if="index < finding.statutes.length - 1">、</template></span
+        >
+      </p>
+      <statute-fold v-for="row in finding.statutes" :key="`${row.id}-text`" :statute="row" />
 
-    <p v-if="finding.need_facts.length" class="finding-caption">需补充事实：{{ finding.need_facts.join('、') }}</p>
-    <p v-if="note" class="finding-caption">{{ note }}</p>
+      <p v-if="finding.need_facts.length" class="finding-caption">需补充事实：{{ finding.need_facts.join('、') }}</p>
+      <p v-if="note" class="finding-caption">{{ note }}</p>
+    </div>
   </article>
 </template>

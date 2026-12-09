@@ -23,7 +23,7 @@ const link = computed(() => safeSourceUrl(props.statute.source_url))
 </script>
 
 <template>
-  <fold-box v-if="hasText" :title="heading" testid="statute-fold">
+  <fold-box v-if="hasText" class="statute-fold" :title="heading" testid="statute-fold">
     <p class="fold-text">{{ statute.text }}</p>
     <p class="fold-meta">
       {{ meta }}

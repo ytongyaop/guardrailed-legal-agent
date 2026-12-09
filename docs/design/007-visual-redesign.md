@@ -186,6 +186,16 @@ npm --prefix web run test:e2e
 7. Tab 键有可见 2px focus outline。
 8. 前后截图存 `_tmp_visual/<批次>/`（`.gitignore` 已排除 `_tmp*`）。
 
+### 本地验收注意事项
+
+`src/mla/api/static/` 是 gitignore 的打包副本，`resolve_static_dir()` 的查找顺序里它优先于 `web/dist`。
+因此本地跑 E2E / 截图前必须二选一：
+
+- 先把 `web/dist` 同步到 `src/mla/api/static/`，或
+- 设 `MLA_STATIC_DIR=<仓库>/web/dist` 让服务直接用新构建
+
+否则会对着旧产物验收，得出"改了没效果"或"测试意外通过"的错误结论。
+
 ## 7. 关键决策
 
 1. **保留现有 DOM 顺序与折叠行为，只套样式。** 13 个页面与测试都依赖现有结构与 `data-testid`；先换皮，不换骨。

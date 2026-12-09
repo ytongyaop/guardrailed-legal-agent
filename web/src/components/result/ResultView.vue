@@ -52,12 +52,6 @@ const hasLimits = computed(
     limits.value.statutory_na_line !== null,
 )
 
-const verdictTone = computed(() => {
-  if (props.detail.verdict.status === 'risk') return 'danger'
-  if (props.detail.verdict.status === 'clean') return 'success'
-  return 'plain'
-})
-
 function caseLink(item: CaseItemView): string | null {
   return safeSourceUrl(item.source_url)
 }
@@ -79,29 +73,34 @@ function caseLink(item: CaseItemView): string | null {
     </el-alert>
 
     <template v-else>
-      <!-- ---- 第一层 结论 ---- -->
+      <!-- ---- 第一层 结论 ----
+           语义只靠左侧标记位与文案表达：risk 实心深红点、partial 空心红环、
+           clean 浅绿状态点；标题不再整句染色（007 2.4：深红只做标记）。 -->
       <section class="result-verdict" :data-status="detail.verdict.status">
-        <p class="page-caption" data-testid="task-meta">
-          {{ detail.task.shared ? '已存入企业档案' : '仅自己可见' }}
-        </p>
-        <!-- 运行诊断（如「结果未能存入历史」）：有就说，没有不占位 -->
-        <p v-if="detail.errors.length" class="page-caption" data-testid="result-errors">
-          {{ detail.errors.join(' · ') }}
-        </p>
-        <h2 :class="['verdict-headline', `verdict-${verdictTone}`]" data-testid="verdict-headline">
-          {{ detail.verdict.headline }}
-        </h2>
-        <p v-if="detail.verdict.conclusion_details.length" class="page-caption" data-testid="verdict-details">
-          {{ detail.verdict.conclusion_details.join(' · ') }}
-        </p>
-        <p v-if="detail.verdict.caveat" class="verdict-caveat" data-testid="verdict-caveat">
-          {{ detail.verdict.caveat }}
-        </p>
-        <!-- 任务元信息收进折叠：合同名与核对时间不打扰结论句 -->
-        <fold-box title="详情" testid="task-detail-fold">
-          <p class="page-caption">合同：{{ detail.task.contract_name || '未记录合同名' }}</p>
-          <p class="page-caption">核对时间：{{ formatDateTime(detail.task.created_at) }}</p>
-        </fold-box>
+        <span class="verdict-dot" aria-hidden="true"></span>
+        <div class="verdict-body">
+          <p class="verdict-meta" data-testid="task-meta">
+            {{ detail.task.shared ? '已存入企业档案' : '仅自己可见' }}
+          </p>
+          <!-- 运行诊断（如「结果未能存入历史」）：有就说，没有不占位 -->
+          <p v-if="detail.errors.length" class="verdict-meta" data-testid="result-errors">
+            {{ detail.errors.join(' · ') }}
+          </p>
+          <h2 class="verdict-headline" data-testid="verdict-headline">
+            {{ detail.verdict.headline }}
+          </h2>
+          <p v-if="detail.verdict.conclusion_details.length" class="verdict-details" data-testid="verdict-details">
+            {{ detail.verdict.conclusion_details.join(' · ') }}
+          </p>
+          <p v-if="detail.verdict.caveat" class="verdict-caveat" data-testid="verdict-caveat">
+            {{ detail.verdict.caveat }}
+          </p>
+          <!-- 任务元信息收进折叠：合同名与核对时间不打扰结论句 -->
+          <fold-box class="verdict-meta-fold" title="详情" testid="task-detail-fold">
+            <p class="page-caption">合同：{{ detail.task.contract_name || '未记录合同名' }}</p>
+            <p class="page-caption">核对时间：{{ formatDateTime(detail.task.created_at) }}</p>
+          </fold-box>
+        </div>
       </section>
 
       <el-card class="page-card" shadow="never" data-testid="findings">
@@ -155,30 +154,43 @@ function caseLink(item: CaseItemView): string | null {
         </div>
       </el-card>
 
-      <!-- ---- 第二层 依据（默认折叠，条号在折叠器外；全空则整张卡片不渲染） ---- -->
+      <!-- ---- 第二层 依据（默认折叠，条号在折叠器外；全空则整张卡片不渲染） ----
+           大号数字只给这两类：CSS counter 按真实 DOM 顺序编号，不照抄设计图的 1/3/4。 -->
       <el-card v-if="hasEvidence" class="page-card" shadow="never" data-testid="evidence-layer">
         <h3 class="section-title">依据</h3>
-        <fold-box v-if="detail.facts.length" :title="`依据事实（${detail.facts.length} 项）`" testid="facts-fold">
-          <dl class="facts">
-            <template v-for="row in detail.facts" :key="row.label">
-              <dt>{{ row.label }}</dt>
-              <dd>{{ row.value }}</dd>
-            </template>
-          </dl>
-        </fold-box>
-        <fold-box v-if="detail.cases.items.length" title="类案参照" testid="cases-fold">
-          <p class="page-caption">{{ detail.cases.note }} {{ detail.cases.summary }}</p>
-          <div v-for="item in detail.cases.items" :key="item.title" class="case-item">
-            <p class="case-title"><strong>{{ item.title }}</strong></p>
-            <p class="page-caption">{{ item.holding }}</p>
-            <p class="page-caption">
-              {{ item.source }} · {{ item.dispute_type }}
-              <a v-if="caseLink(item)" :href="caseLink(item) ?? undefined" target="_blank" rel="noopener noreferrer">
-                查看来源
-              </a>
-            </p>
-          </div>
-        </fold-box>
+        <div class="evidence-folds">
+          <fold-box
+            v-if="detail.facts.length"
+            class="fold-box--numbered"
+            :title="`依据事实（${detail.facts.length} 项）`"
+            testid="facts-fold"
+          >
+            <dl class="facts">
+              <template v-for="row in detail.facts" :key="row.label">
+                <dt>{{ row.label }}</dt>
+                <dd>{{ row.value }}</dd>
+              </template>
+            </dl>
+          </fold-box>
+          <fold-box
+            v-if="detail.cases.items.length"
+            class="fold-box--numbered"
+            title="类案参照"
+            testid="cases-fold"
+          >
+            <p class="page-caption">{{ detail.cases.note }} {{ detail.cases.summary }}</p>
+            <div v-for="item in detail.cases.items" :key="item.title" class="case-item">
+              <p class="case-title">{{ item.title }}</p>
+              <p class="page-caption">{{ item.holding }}</p>
+              <p class="page-caption">
+                {{ item.source }} · {{ item.dispute_type }}
+                <a v-if="caseLink(item)" :href="caseLink(item) ?? undefined" target="_blank" rel="noopener noreferrer">
+                  查看来源
+                </a>
+              </p>
+            </div>
+          </fold-box>
+        </div>
       </el-card>
 
       <!-- ---- 第三层 过程：条件挂载，开关关闭时这里什么都不存在 ---- -->

@@ -332,35 +332,81 @@ h4 {
 }
 
 .result-verdict {
+  display: grid;
+  grid-template-columns: var(--mla-verdict-dot-size) minmax(0, 1fr);
+  column-gap: var(--mla-space-5);
   margin-bottom: var(--mla-block-gap);
 }
 
-.verdict-headline {
-  margin: 8px 0 12px;
-  font-family: var(--mla-font-serif);
-  font-size: var(--mla-font-size-verdict);
-  line-height: var(--mla-line-height-verdict);
-  font-weight: var(--mla-weight-medium);
-  color: var(--mla-text-primary);
+/* Status mark only: solid dot = risk, hollow ring = inconclusive, thin line = clean.
+ * The headline stays near-black; meaning is carried by the mark plus the wording. */
+.verdict-dot {
+  width: var(--mla-verdict-dot-size);
+  height: var(--mla-verdict-dot-size);
+  margin-top: 2px;
+  border-radius: 50%;
+  background: var(--mla-accent);
 }
 
-.verdict-danger {
-  color: var(--mla-accent);
+.result-verdict[data-status='partial'] .verdict-dot {
+  background: transparent;
+  border: 1.5px solid var(--mla-accent);
 }
 
-.verdict-success {
-  color: var(--mla-success);
+.result-verdict[data-status='clean'] .verdict-dot {
+  width: 10px;
+  height: 10px;
+  margin: 5px 0 0 3px;
+  border: none;
+  border-radius: 50%;
+  background: var(--mla-success);
 }
 
+.verdict-body {
+  min-width: 0;
+}
+
+.verdict-meta,
+.verdict-details,
 .verdict-caveat {
-  margin: 0;
+  margin: 0 0 var(--mla-space-2);
   font-family: var(--mla-font-sans);
-  font-size: var(--mla-font-size-caption);
-  line-height: var(--mla-line-height-caption);
   color: var(--mla-text-muted);
 }
 
+.verdict-meta {
+  font-size: var(--mla-font-size-caption);
+  line-height: var(--mla-line-height-caption);
+}
+
+.verdict-details {
+  font-size: var(--mla-font-size-small);
+  line-height: var(--mla-line-height-small);
+}
+
+.verdict-caveat {
+  margin-bottom: 0;
+  font-size: var(--mla-font-size-small);
+  line-height: var(--mla-line-height-small);
+}
+
+.verdict-headline {
+  margin: var(--mla-space-1) 0 var(--mla-space-3);
+  font-family: var(--mla-font-serif);
+  font-size: var(--mla-font-size-verdict);
+  line-height: var(--mla-line-height-verdict);
+  font-weight: var(--mla-weight-regular);
+  letter-spacing: 0.01em;
+  color: var(--mla-text-primary);
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------------- result: findings */
+
 .finding-card {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  column-gap: var(--mla-space-5);
   padding: var(--mla-space-5) 0;
   border: none;
   border-top: 1px solid var(--mla-border);
@@ -368,41 +414,80 @@ h4 {
   background: transparent;
 }
 
+.impact-title + .finding-card {
+  padding-top: var(--mla-space-1);
+  border-top: none;
+}
+
 .finding-card + .finding-card {
   margin-top: 0;
 }
 
-.finding-head {
+.finding-badges {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  align-items: center;
-  margin-bottom: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--mla-space-1);
+  padding-top: 2px;
+}
+
+.finding-body {
+  min-width: 0;
 }
 
 .finding-claim,
-.finding-span,
+.finding-quote,
 .finding-reason {
-  margin: 6px 0;
+  margin: 0 0 var(--mla-space-2);
   font-family: var(--mla-font-serif);
   font-size: var(--mla-font-size-body);
   line-height: var(--mla-line-height-body);
+  color: var(--mla-text-primary);
   word-break: break-word;
 }
 
-.finding-statutes {
-  margin: 8px 0 4px;
-  font-family: var(--mla-font-sans);
-  font-size: var(--mla-font-size-nav);
-  line-height: var(--mla-line-height-nav);
+/* The rule on the left is the quote mark: heavier and red only for a hard conflict.
+ * 非冲突也要看得见：2px + border-hover。padding 同步收到 16px，让两类条目的正文左缘仍对齐在 18px。 */
+.finding-claim,
+.finding-quote {
+  padding-left: 16px;
+  border-left: 2px solid var(--mla-border-hover);
 }
 
-.statute-label {
-  color: var(--mla-success);
+.finding-card--conflict .finding-claim,
+.finding-card--conflict .finding-quote {
+  padding-left: 16px;
+  border-left: 2px solid var(--mla-accent);
+}
+
+.finding-quote-label,
+.finding-reason-label {
+  font-family: var(--mla-font-sans);
+  font-size: var(--mla-font-size-nav);
+  line-height: var(--mla-line-height-caption);
+  color: var(--mla-text-muted);
+  letter-spacing: 0.02em;
+}
+
+.finding-none {
+  margin: 0 0 var(--mla-space-2);
+  padding-left: 17px;
+  font-family: var(--mla-font-sans);
+  font-size: var(--mla-font-size-caption);
+  line-height: var(--mla-line-height-caption);
+  color: var(--mla-text-muted);
+}
+
+.finding-statutes {
+  margin: var(--mla-space-3) 0 var(--mla-space-1);
+  font-family: var(--mla-font-sans);
+  font-size: var(--mla-font-size-small);
+  line-height: var(--mla-line-height-small);
+  color: var(--mla-text-muted);
 }
 
 .finding-caption {
-  margin: 2px 0;
+  margin: var(--mla-space-1) 0 0;
   font-family: var(--mla-font-sans);
   font-size: var(--mla-font-size-caption);
   line-height: var(--mla-line-height-caption);
@@ -410,7 +495,7 @@ h4 {
 }
 
 .fold-box {
-  margin: 12px 0;
+  margin: var(--mla-space-3) 0;
   border: none;
   border-top: 1px solid var(--mla-border-subtle);
   border-radius: 0;
@@ -418,6 +503,9 @@ h4 {
 }
 
 .fold-box-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--mla-space-2);
   padding: 10px 0;
   font-family: var(--mla-font-sans);
   font-size: var(--mla-font-size-nav);
@@ -425,10 +513,120 @@ h4 {
   color: var(--mla-text-primary);
   cursor: pointer;
   user-select: none;
+  list-style: none;
+}
+
+/* Native marker off; the chevron is drawn with borders so no icon font is needed. */
+.fold-box-summary::-webkit-details-marker {
+  display: none;
+}
+
+.fold-box-summary::marker {
+  content: '';
+}
+
+.fold-box-summary::after {
+  content: '';
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  margin-top: -3px;
+  margin-left: auto;
+  border-right: 1px solid var(--mla-text-muted);
+  border-bottom: 1px solid var(--mla-text-muted);
+  transform: rotate(45deg);
+}
+
+.fold-box[open] > .fold-box-summary::after {
+  margin-top: 3px;
+  transform: rotate(-135deg);
 }
 
 .fold-box-body {
   padding: 0 0 12px;
+}
+
+/* Compact inline folds: clause text and statute text stay close to their label. */
+.finding-fold,
+.statute-fold,
+.verdict-meta-fold {
+  margin: 0;
+  border-top: none;
+}
+
+.finding-fold > .fold-box-summary,
+.statute-fold > .fold-box-summary {
+  padding: 4px 0;
+  font-size: var(--mla-font-size-caption);
+  line-height: var(--mla-line-height-caption);
+  color: var(--mla-text-muted);
+}
+
+.finding-fold > .fold-box-summary::after,
+.statute-fold > .fold-box-summary::after {
+  width: 6px;
+  height: 6px;
+  margin-top: -4px;
+  margin-left: 6px;
+}
+
+.finding-fold[open] > .fold-box-summary::after,
+.statute-fold[open] > .fold-box-summary::after {
+  margin-top: 2px;
+}
+
+.verdict-meta-fold > .fold-box-summary {
+  padding: 5px 0;
+  font-size: var(--mla-font-size-caption);
+  line-height: var(--mla-line-height-caption);
+  color: var(--mla-text-muted);
+}
+
+.verdict-meta-fold > .fold-box-summary::after {
+  width: 6px;
+  height: 6px;
+  margin-top: -4px;
+  margin-left: 8px;
+}
+
+/* Numbered folds: only for evidence facts and precedent cases (007 section 7 item 4).
+ * Numbers come from a CSS counter in real DOM order, never from the mockup numbers. */
+.evidence-folds {
+  counter-reset: evidence-fold;
+}
+
+.evidence-folds > .fold-box--numbered {
+  counter-increment: evidence-fold;
+  margin: 0;
+  border-top: 1px solid var(--mla-border);
+}
+
+.evidence-folds > .fold-box--numbered:first-child {
+  border-top: none;
+}
+
+.fold-box--numbered > .fold-box-summary {
+  padding: var(--mla-space-3) 0;
+  font-family: var(--mla-font-serif);
+  font-size: var(--mla-font-size-body);
+  line-height: var(--mla-line-height-body);
+  color: var(--mla-text-primary);
+}
+
+.fold-box--numbered > .fold-box-summary::before {
+  content: counter(evidence-fold) ".";
+  flex: 0 0 auto;
+  min-width: var(--mla-space-6);
+  font-family: var(--mla-font-serif);
+  font-size: var(--mla-font-size-fold-number);
+  line-height: var(--mla-line-height-fold-number);
+  font-weight: var(--mla-weight-regular);
+  color: var(--mla-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.fold-box--numbered > .fold-box-body {
+  padding-left: 40px;
 }
 
 .fold-text {
@@ -468,22 +666,22 @@ h4 {
 .suggestion-text {
   margin: 0;
   font-family: var(--mla-font-serif);
-  font-size: var(--mla-font-size-small);
-  line-height: 26px;
+  font-size: var(--mla-font-size-body);
+  line-height: var(--mla-line-height-body);
 }
 
 .missing-term {
-  margin-bottom: 12px;
+  margin-bottom: var(--mla-space-3);
 }
 
 .facts {
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 4px 12px;
+  gap: 4px 16px;
   margin: 0;
   font-family: var(--mla-font-sans);
-  font-size: var(--mla-font-size-nav);
-  line-height: var(--mla-line-height-nav);
+  font-size: var(--mla-font-size-small);
+  line-height: var(--mla-line-height-small);
 }
 
 .facts dt {
@@ -551,6 +749,44 @@ h4 {
   flex-wrap: wrap;
   gap: 6px;
   margin: 8px 0;
+}
+
+/* ---------------------------------------------------------------- result: sections */
+/* No card shells (007 2.7): a hairline plus rhythm does the separating work. */
+
+body .result > .el-card.page-card {
+  margin-top: 0;
+  padding: var(--mla-space-5) 0;
+  border-top: 1px solid var(--mla-border);
+}
+
+body .result .el-card.page-card .section-title {
+  margin-bottom: var(--mla-space-4);
+  padding-bottom: 0;
+  border-bottom: none;
+  font-weight: var(--mla-weight-medium);
+}
+
+.result .impact-title {
+  margin: var(--mla-space-5) 0 var(--mla-space-1);
+  font-size: var(--mla-font-size-caption);
+  line-height: var(--mla-line-height-caption);
+  letter-spacing: 0.08em;
+}
+
+.result .page-actions {
+  margin-top: var(--mla-space-4);
+}
+
+.result .page-caption {
+  font-size: var(--mla-font-size-small);
+  line-height: var(--mla-line-height-small);
+}
+
+.result .disclaimer {
+  margin-top: var(--mla-space-5);
+  padding-top: var(--mla-space-4);
+  border-top: 1px solid var(--mla-border);
 }
 
 .disclaimer {
