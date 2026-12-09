@@ -200,6 +200,8 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
     version=str(write_version_file(MLA_VERSION)),
+    # 任务栏/资源管理器里的 exe 图标：与网页 favicon 同一套源图（批次 1 换的文档线稿 + 红点）。
+    icon=str(ROOT / "web" / "public" / "icons" / "app.ico"),
 )
 
 coll = COLLECT(

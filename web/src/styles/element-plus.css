@@ -174,6 +174,15 @@ body .el-select__wrapper.is-focused {
   box-shadow: 0 0 0 1px var(--mla-focus) inset;
 }
 
+/* Element Plus draws a bare select at 32px (its own base rule) while inputs take
+ * --el-component-size (40px). Inside `.form-paper` the rows were already levelled;
+ * a toolbar (`.page-actions`) puts the select straight next to a 40px input, and the
+ * 8px height step reads as two different control sizes in one row. Table rows are
+ * excluded on purpose: there the select carries `size="small"` and must stay compact. */
+body .page-actions .el-select__wrapper {
+  min-height: var(--mla-control-height);
+}
+
 body .el-input__inner,
 body .el-textarea__inner {
   color: var(--mla-text-primary);
@@ -478,9 +487,12 @@ body .el-pagination.is-background .el-pager li.is-active {
   color: #ffffff;
 }
 
-/* History pager: transparent 32px targets, current page marked by a 2px rule
- * under the number instead of a filled pill. */
-body .history-pagination {
+/* Paper pager: transparent 32px targets, current page marked by a 2px rule
+ * under the number instead of a filled pill. Shared by history, contracts and the
+ * admin tables: the class hook `.history-pagination` stays in the views, but the
+ * rule targets the component so admin pagers stop falling back to the stock
+ * Element Plus look (left-aligned, no current-page marker). */
+body .el-pagination:not(.is-background) {
   --el-pagination-bg-color: transparent;
   --el-pagination-button-bg-color: transparent;
   --el-pagination-button-disabled-bg-color: transparent;
@@ -490,9 +502,9 @@ body .history-pagination {
   font-family: var(--mla-font-sans);
 }
 
-body .history-pagination .btn-prev,
-body .history-pagination .btn-next,
-body .history-pagination .el-pager li {
+body .el-pagination:not(.is-background) .btn-prev,
+body .el-pagination:not(.is-background) .btn-next,
+body .el-pagination:not(.is-background) .el-pager li {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -509,22 +521,22 @@ body .history-pagination .el-pager li {
   color: var(--mla-text-muted);
 }
 
-body .history-pagination .btn-prev:hover,
-body .history-pagination .btn-next:hover,
-body .history-pagination .el-pager li:hover {
+body .el-pagination:not(.is-background) .btn-prev:hover,
+body .el-pagination:not(.is-background) .btn-next:hover,
+body .el-pagination:not(.is-background) .el-pager li:hover {
   color: var(--mla-text-primary);
   background: var(--mla-bg-subtle);
 }
 
-body .history-pagination .el-pager li.is-active {
+body .el-pagination:not(.is-background) .el-pager li.is-active {
   color: var(--mla-text-primary);
   background: transparent;
   border-bottom-color: var(--mla-text-primary);
   font-weight: var(--mla-weight-medium);
 }
 
-body .history-pagination .btn-prev:disabled,
-body .history-pagination .btn-next:disabled {
+body .el-pagination:not(.is-background) .btn-prev:disabled,
+body .el-pagination:not(.is-background) .btn-next:disabled {
   color: var(--mla-text-disabled);
   background: transparent;
 }
