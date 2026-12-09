@@ -955,12 +955,38 @@ body .result .el-card.page-card .section-title {
   min-height: 240px;
 }
 
+/* ---------------------------------------------------------------- history */
+/* The list is ruled paper (007 section 2): contract name in serif at body size,
+ * everything else 12/20 sans in the muted ink, one hairline per row (from the table). */
+
+.history-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mla-space-3);
+  margin: 0 0 var(--mla-space-3);
+}
+
+.history-caption {
+  margin: 0 0 var(--mla-space-4);
+}
+
 .history-name {
-  margin: 0 0 2px;
+  margin: 0;
   font-family: var(--mla-font-serif);
-  font-size: 15px;
+  font-size: var(--mla-font-size-body);
   line-height: 26px;
   font-weight: var(--mla-weight-medium);
+}
+
+.history-meta {
+  margin: 2px 0 0;
+  font-family: var(--mla-font-sans);
+  font-size: var(--mla-font-size-caption);
+  line-height: var(--mla-line-height-caption);
+  color: var(--mla-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .history-badges {
@@ -969,9 +995,120 @@ body .result .el-card.page-card .section-title {
   gap: 6px;
 }
 
+/* Trend block: the fold summary doubles as the section heading, so it keeps the
+ * 20px serif + hairline of every other section title. */
+.trend-fold {
+  margin: 0;
+  border-top: none;
+}
+
+.trend-fold > .fold-box-summary {
+  padding: 0 0 var(--mla-space-3);
+  border-bottom: 1px solid var(--mla-border);
+  font-family: var(--mla-font-serif);
+  font-size: var(--mla-font-size-section);
+  line-height: var(--mla-line-height-section);
+  font-weight: var(--mla-weight-medium);
+}
+
+.trend-fold > .fold-box-summary::after {
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+}
+
+.trend-fold[open] > .fold-box-summary::after {
+  margin-top: 2px;
+}
+
+.trend-fold > .fold-box-body {
+  padding: 0 0 var(--mla-space-1);
+}
+
+/* Numbers separated by a single hairline, no card, no fill. */
+.trend-stats {
+  display: flex;
+  flex-wrap: wrap;
+  margin: var(--mla-space-4) 0 var(--mla-space-5);
+}
+
+.trend-stat {
+  padding-right: var(--mla-space-5);
+}
+
+.trend-stat + .trend-stat {
+  padding-left: var(--mla-space-5);
+  border-left: 1px solid var(--mla-border);
+}
+
+.trend-stat:last-child {
+  padding-right: 0;
+}
+
+.trend-stat-value {
+  display: block;
+  font-family: var(--mla-font-serif);
+  font-size: 28px;
+  line-height: 40px;
+  font-weight: var(--mla-weight-regular);
+  font-variant-numeric: tabular-nums;
+}
+
+.trend-stat-label {
+  display: block;
+  font-family: var(--mla-font-sans);
+  font-size: var(--mla-font-size-caption);
+  line-height: var(--mla-line-height-caption);
+  color: var(--mla-text-muted);
+}
+
+.trend-note {
+  margin: var(--mla-space-2) 0 0;
+}
+
+/* ECharts paints its own canvas: keep the host transparent so the paper shows through. */
 .trend-chart {
   width: 100%;
   height: 280px;
+  background: transparent;
+}
+
+/* ---------------------------------------------------------------- history detail */
+/* Single column of long-form legal prose: 820px keeps roughly the same measure as
+ * the /check result column, instead of stretching to the full 1100px shell. */
+.detail-page {
+  max-width: 820px;
+}
+
+.detail-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--mla-space-3);
+  margin: 0 0 var(--mla-space-1);
+}
+
+.detail-toolbar .el-button {
+  height: 28px;
+  padding: 0;
+  font-family: var(--mla-font-sans);
+  font-size: var(--mla-font-size-nav);
+  line-height: var(--mla-line-height-nav);
+  color: var(--mla-text-muted);
+}
+
+.detail-toolbar .el-button:hover {
+  color: var(--mla-text-primary);
+  background: transparent;
+}
+
+.detail-meta {
+  margin: var(--mla-space-1) 0 0;
+  font-family: var(--mla-font-sans);
+  font-size: var(--mla-font-size-caption);
+  line-height: var(--mla-line-height-caption);
+  color: var(--mla-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .qa-sources {

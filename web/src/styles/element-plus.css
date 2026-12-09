@@ -272,6 +272,34 @@ body .el-table__fixed-right::before {
   display: none;
 }
 
+/* History table (007 section 4.2): rows read as ruled paper, not as cards.
+ * First and last cells line up with the page edge instead of the table's own 12px. */
+body .history-table th.el-table__cell,
+body .history-table td.el-table__cell {
+  padding: 14px 0;
+}
+
+body .history-table .cell {
+  padding: 0 var(--mla-space-4);
+}
+
+body .history-table th.el-table__cell:first-child .cell,
+body .history-table td.el-table__cell:first-child .cell {
+  padding-left: 0;
+}
+
+body .history-table th.el-table__cell:last-child .cell,
+body .history-table td.el-table__cell:last-child .cell {
+  padding-right: 0;
+  text-align: right;
+}
+
+body .history-table th.el-table__cell {
+  padding-top: var(--mla-space-2);
+  padding-bottom: var(--mla-space-3);
+  line-height: var(--mla-line-height-caption);
+}
+
 /* Poppers: dropdowns and tooltips are teleported, keep this global */
 body .el-popper,
 body .el-select-dropdown,
@@ -426,6 +454,155 @@ body .el-pagination {
 body .el-pagination.is-background .el-pager li.is-active {
   background-color: var(--mla-text-primary);
   color: #ffffff;
+}
+
+/* History pager: transparent 32px targets, current page marked by a 2px rule
+ * under the number instead of a filled pill. */
+body .history-pagination {
+  --el-pagination-bg-color: transparent;
+  --el-pagination-button-bg-color: transparent;
+  --el-pagination-button-disabled-bg-color: transparent;
+  --el-pagination-hover-color: var(--mla-text-primary);
+  justify-content: flex-end;
+  margin: var(--mla-space-4) 0 0;
+  font-family: var(--mla-font-sans);
+}
+
+body .history-pagination .btn-prev,
+body .history-pagination .btn-next,
+body .history-pagination .el-pager li {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--mla-control-height-small);
+  height: var(--mla-control-height-small);
+  margin: 0 2px;
+  padding: 0 var(--mla-space-2);
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  font-family: var(--mla-font-sans);
+  font-size: var(--mla-font-size-nav);
+  color: var(--mla-text-muted);
+}
+
+body .history-pagination .btn-prev:hover,
+body .history-pagination .btn-next:hover,
+body .history-pagination .el-pager li:hover {
+  color: var(--mla-text-primary);
+  background: var(--mla-bg-subtle);
+}
+
+body .history-pagination .el-pager li.is-active {
+  color: var(--mla-text-primary);
+  background: transparent;
+  border-bottom-color: var(--mla-text-primary);
+  font-weight: var(--mla-weight-medium);
+}
+
+body .history-pagination .btn-prev:disabled,
+body .history-pagination .btn-next:disabled {
+  color: var(--mla-text-disabled);
+  background: transparent;
+}
+
+/* History filter: an outlined segmented control. Element Plus draws a pill with
+ * a filled checked state; the paper theme wants square segments and one solid block. */
+body .history-filter {
+  --el-radio-button-checked-bg-color: var(--mla-text-primary);
+  --el-radio-button-checked-text-color: var(--mla-bg-page);
+  --el-radio-button-checked-border-color: var(--mla-text-primary);
+  position: relative;
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--mla-border-strong);
+  border-radius: 2px;
+  background: transparent;
+}
+
+body .history-filter .el-radio-button {
+  margin: 0;
+}
+
+body .history-filter .el-radio-button__inner {
+  height: var(--mla-control-height-small);
+  padding: 0 18px;
+  border: none;
+  border-left: 1px solid var(--mla-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-family: var(--mla-font-sans);
+  font-size: var(--mla-font-size-nav);
+  line-height: calc(var(--mla-control-height-small) - 2px);
+  color: var(--mla-text-muted);
+  /* Element Plus transitions `all`, so the focus ring would fade in from 1px.
+   * Limit the transition to colour/border: the ring has to appear at once. */
+  transition: color 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+}
+
+body .history-filter .el-radio-button:first-child .el-radio-button__inner {
+  border-left: none;
+}
+
+body .history-filter .el-radio-button__inner:hover {
+  color: var(--mla-text-primary);
+  background: var(--mla-bg-subtle);
+}
+
+body .history-filter .el-radio-button.is-active .el-radio-button__inner {
+  color: var(--mla-bg-page);
+  background: var(--mla-text-primary);
+  box-shadow: none;
+}
+
+/* Keyboard focus frames the whole control. An `outline` would be clipped by the
+ * card's scroll container, and an inset ring on a single segment reads as padding,
+ * so the ring is an overlay inside the frame: 2px, painted above the segments. */
+body .history-filter:focus-within::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 2px solid var(--mla-focus);
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+body .history-filter .el-radio-button__original-radio:focus-visible + .el-radio-button__inner {
+  outline: none;
+  /* Element Plus rounds the focused segment and re-adds its left border; keep the
+   * blocks square so the control never turns back into a pill. */
+  border-radius: 0;
+  border-left-color: var(--mla-border);
+}
+
+body .history-filter .el-radio-button:first-child .el-radio-button__original-radio:focus-visible + .el-radio-button__inner {
+  border-left: none;
+}
+
+/* Empty states: the stock illustration carries Element Plus blues, map the
+ * fill steps onto warm paper neutrals so it stops reading as a foreign block. */
+body .el-empty {
+  --el-empty-fill-color-0: var(--mla-bg-surface);
+  --el-empty-fill-color-1: var(--mla-bg-subtle);
+  --el-empty-fill-color-2: var(--mla-bg-selected);
+  --el-empty-fill-color-3: var(--mla-border);
+  --el-empty-fill-color-4: var(--mla-border-subtle);
+  --el-empty-fill-color-5: var(--mla-border);
+  --el-empty-fill-color-6: var(--mla-bg-subtle);
+  --el-empty-fill-color-7: var(--mla-bg-selected);
+  --el-empty-fill-color-8: var(--mla-bg-subtle);
+  --el-empty-fill-color-9: var(--mla-bg-page);
+  padding: var(--mla-space-6) 0;
+}
+
+body .el-empty__description p {
+  font-family: var(--mla-font-sans);
+  font-size: var(--mla-font-size-caption);
+  line-height: var(--mla-line-height-caption);
+  color: var(--mla-text-muted);
 }
 
 body .el-collapse,

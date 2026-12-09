@@ -17,6 +17,7 @@ import ErrorNotice from '@/components/ErrorNotice.vue'
 import PageHeader from '@/components/PageHeader.vue'
 import ResultView from '@/components/result/ResultView.vue'
 import { toApiError } from '@/composables/asyncTask'
+import { formatDateTime } from '@/utils/format'
 
 const route = useRoute()
 const router = useRouter()
@@ -64,12 +65,18 @@ onMounted(load)
 </script>
 
 <template>
-  <section class="page">
-    <page-header title="记录详情" />
-    <div class="page-actions">
-      <el-button text @click="router.push({ name: 'history' })">返回历史记录</el-button>
-      <el-button :loading="loading" @click="load">刷新</el-button>
+  <section class="page detail-page">
+    <!-- 返回与刷新是页面外壳，不是结果的一部分：12/20 次要色，留在标题线之上 -->
+    <div class="detail-toolbar">
+      <el-button text class="detail-back" @click="router.push({ name: 'history' })">← 返回历史记录</el-button>
+      <el-button text class="detail-refresh" :loading="loading" @click="load">刷新</el-button>
     </div>
+
+    <page-header title="记录详情">
+      <p v-if="detail" class="detail-meta" data-testid="detail-meta">
+        只读记录 · 核对于 {{ formatDateTime(detail.task.created_at) }}
+      </p>
+    </page-header>
 
     <el-skeleton v-if="loading && detail === null" class="page-card" :rows="6" animated />
     <error-notice v-else-if="failure && failure.status === 404" :error="failure" data-testid="history-missing" />
