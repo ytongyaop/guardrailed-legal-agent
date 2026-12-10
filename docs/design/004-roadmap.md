@@ -11,7 +11,7 @@
 架构 FastAPI（src/mla/api/）+ Vue 3（web/，Vite + Element Plus），并打包为 Windows 桌面版（PyInstaller onedir）
 Python 测试 945 passed / 1 skipped（collect-only 946 条）
 覆盖率 90%（pytest --cov=mla --cov-report=term 的 TOTAL 行；CI 门槛 75%）
-前端 97 单测（vitest，13 个文件）+ 6 E2E（Playwright，1 个 spec）
+前端 97 单测（vitest，13 个文件）+ 9 E2E（Playwright，2 个 spec）
 规则 16 / 触发器 35 / 法源 143 / 要素 13 / clause_gold 95
 打包产物 exe 12.5 MB / 目录 52.2 MB / zip 27.0 MB
 门禁 原有 + npm build + Playwright + Windows package job
@@ -70,6 +70,9 @@ Python 测试 945 passed / 1 skipped（collect-only 946 条）
 | 13 | `docs/design/006` §3 的 `/setup` 页面说明仍写「只建管理员」（`:107`），未随三步向导更新 | 照规格重写会把向导砍回一步，把 Key 配置与试跑重新推给用户自己猜 |
 | 14 | 表单标签对比度约 3.4:1，低于 WCAG AA 4.5:1 | 视觉设计取舍；若需过无障碍审查，标签应改回近黑 |
 | 15 | 未打包中文字体，依赖系统宋体栈 | Windows 上若觉「字太轻」，需另立增量内嵌思源宋体子集（+4~6 MB） |
+| 16 | `GET /settings/ui` 失败时过程开关仍可点，显示默认值可能与服务端相反 | 网络失败场景下可能误写反值；未修 |
+| 17 | 向量检索卡存在迟到 GET 覆盖：加载中保存 Key 会被旧快照盖回 | 保存后界面显示「未配置」，刷新恢复；未修 |
+| 18 | 侧栏整块无法用 Tab 到达（`el-menu-item` 均为 `tabindex="-1"`） | 键盘用户无法切页；未修 |
 
 ## 4. 0.3.0：已完成（凭据与数据路径重构）
 

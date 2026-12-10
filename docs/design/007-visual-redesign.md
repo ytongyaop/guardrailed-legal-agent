@@ -172,7 +172,7 @@ npm --prefix web run test:e2e
 - `check_ui_text.py` 退出码 0
 - typecheck / build 退出码 0
 - Vitest **97 passed**
-- Playwright **7 passed**
+- Playwright **9 passed**（2026-12-10 起：业务 7 条 + 布局防回归 2 条）
 - `git diff --stat -- web/package.json web/package-lock.json` 为空（不新增依赖）
 - 没有删除任何 `data-testid`
 
@@ -256,3 +256,34 @@ npm --prefix web run test:e2e
 - 深色模式、移动端适配（规格明确不做）。
 - 历史/合同空态仍是 Element Plus 默认插画（只换色）。
 - 规则表字段列 220px 只覆盖到 24 字符；更长的 field_id 需加 `show-overflow-tooltip`。
+
+### 验收与修复记录（2026-12-10）
+
+用户反馈三条（侧栏分组标题与菜单项难分辨、设置页找不到 Key 输入、隐私说明需收起）→ pm 两轮验收 → 修复 → 补测试。
+
+| 轮次 | 发现 | 性质 | 处置 |
+| --- | --- | --- | --- |
+| 用户反馈 1 | 侧栏分组标题与菜单项视觉差异过小，误认为可点 | 可用性 | 分组标题 12px 暖灰 + 字距 + `pointer-events: none` + 组间细线；菜单项 14px 近黑 |
+| 用户反馈 2 | 设置页已配置 Key 时输入框被 `v-if` 整块隐藏，只剩「更改 Key」按钮 | 交互缺陷 | 输入框与三个动作按钮常驻，placeholder 提示「已配置，如需更换」 |
+| 用户反馈 3 | 隐私说明常开占屏 | 布局 | 改 `<details>` 折叠，默认收起 |
+| pm 第一轮 | 折叠标题 Tab 可聚焦但焦点环不可见（`.el-card` 的 `overflow: hidden` 裁掉外扩 outline） | 阻断 | `outline` 改 `box-shadow: inset`；几何审计又发现同类 5 处（历史趋势折叠、结果页证据折叠、表格内按钮、核对页主按钮）一并修复 |
+| pm 第二轮 | 折叠卡片内部 2px 横向滚动条 | 阻断 | 根因是箭头 `rotate(45deg)` 后外接矩形宽 1.41 倍，被 `space-between` 顶在右缘时探出约 1.5px；`margin-inline-end: 2px` 让外接矩形回到容器内。对照实验确认（`content:none` 与 `transform:none` 均使溢出归零） |
+| 写 E2E 时 | 过程开关在异步初值加载完成前可点，翻转的是组件默认值 | 产品缺陷 | `el-switch` 加原生 `loading`（EP 内部走 `switchDisabled`，点击与键盘都 return） |
+
+### 新增的防回归测试
+
+`web/e2e/layout.spec.ts`（原 7 条 E2E 增至 9 条）：
+
+1. 折叠标题 Tab 聚焦后，焦点环必须是 `inset` 阴影且 `outline-style: none`
+2. 设置页与历史页的折叠容器 `clientWidth === scrollWidth`
+
+两条都做了反向验证（改坏修复时对应用例精确报错，还原后全绿）。
+
+### 已知未修
+
+| 问题 | 影响 | 为什么没修 |
+| --- | --- | --- |
+| `GET /settings/ui` 失败时开关仍可点，显示默认 `false` 可能与服务端相反 | 网络失败场景下误写反值 | 只在加载失败时出现；修它要加失败态禁用 + 重试，属独立增量 |
+| 向量检索卡存在「迟到 GET 覆盖」：模型状态加载中保存向量 Key，迟到的响应会把新状态盖回旧快照 | 保存后界面显示「未配置」，刷新恢复 | 需在加载那一两秒内操作，概率低；修法要引入写入序号或等待，风险大于收益 |
+| 侧栏整块用 Tab 走不到（`el-menu-item` 均为 `tabindex="-1"`） | 键盘用户无法切页 | 属 ARIA 与键盘导航改动，不在视觉重构范围 |
+| 文本按钮的焦点环仍是 Element Plus 灰环，与「2px 近黑」不一致 | 视觉不统一 | 全站统一会改动观感，建议单独立项 |
