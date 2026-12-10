@@ -19,7 +19,7 @@ export const NO_MODEL_URL = 'http://127.0.0.1:8022'
 export const PASSWORD = 'e2e-pass-123'
 
 /** 免责提示的「已读」标记，取值见 `DisclaimerNotice.vue` 的 `ACK_KEY` / `ACK_VERSION`。 */
-export const DISCLAIMER_ACK = { key: 'mla.disclaimer.acknowledged', version: '1.0.0' } as const
+export const DISCLAIMER_ACK = { key: 'mla.disclaimer.acknowledged', version: '1.1.0' } as const
 
 /** 首次初始化管理员；重复运行时 409 视为已初始化（每次运行都换临时运行目录）。 */
 export async function ensureAdmin(request: APIRequestContext, base: string): Promise<void> {

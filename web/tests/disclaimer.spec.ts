@@ -13,7 +13,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import DisclaimerNotice from '@/components/DisclaimerNotice.vue'
 
 const ACK_KEY = 'mla.disclaimer.acknowledged'
-const ACK_VERSION = '1.0.0'
+const ACK_VERSION = '1.1.0'
 
 function mountNotice() {
   return mount(DisclaimerNotice, { global: { stubs: { teleport: true } } })

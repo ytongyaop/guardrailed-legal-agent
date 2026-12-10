@@ -15,7 +15,7 @@
 import { onMounted, ref } from 'vue'
 
 const ACK_KEY = 'mla.disclaimer.acknowledged'
-const ACK_VERSION = '1.0.0'
+const ACK_VERSION = '1.1.0'
 
 const TITLE = '使用前请知悉'
 const PARAGRAPHS: readonly string[] = [
