@@ -1,31 +1,31 @@
 # 004 下一阶段路线图（交接）
 
 面向接续本项目的人：读这一份就知道仓库停在哪、下一步按什么顺序做、哪些东西不要碰。
-日期 2026-11-25，对应版本 v1.0.0。本文件只描述路线，不改代码也不改数据；规格细节以同目录下 002 / 003 / 005 / 006 原文为准。
+日期 2026-12-10，对应版本 v1.1.0。本文件只描述路线，不改代码也不改数据；规格细节以同目录下 002 / 003 / 005 / 006 原文为准。
 
-## 1. 当前状态（2026-11-25）
+## 1. 当前状态（2026-12-10）
 
 ```
-版本 v1.0.0（src/mla/__init__.py:8）
+版本 v1.1.0（src/mla/__init__.py:8）
 界面    2026-12-10 完成视觉重构（纸面排版风，9 批），规格 docs/design/007-visual-redesign.md
 架构 FastAPI（src/mla/api/）+ Vue 3（web/，Vite + Element Plus），并打包为 Windows 桌面版（PyInstaller onedir）
 Python 测试 945 passed / 1 skipped（collect-only 946 条）
 覆盖率 90%（pytest --cov=mla --cov-report=term 的 TOTAL 行；CI 门槛 75%）
 前端 97 单测（vitest，13 个文件）+ 9 E2E（Playwright，2 个 spec）
 规则 16 / 触发器 35 / 法源 143 / 要素 13 / clause_gold 95
-打包产物 exe 12.5 MB / 目录 52.2 MB / zip 27.0 MB
+打包产物 exe 12.5 MB / 目录 52.5 MB / zip 27.25 MB
 门禁 原有 + npm build + Playwright + Windows package job
 ```
 
 门禁全貌（`.github/workflows/ci.yml`）：`pytest --cov` + `ruff check src tests scripts` + `pyright src` + `check_ui_text` + 前端 `typecheck` / `test` / `build` + Playwright E2E + 6 个数据校验脚本；另有 windows-latest 的 `package` job 真打一次 exe 并起服务访问。
 
-数字口径：`python -m mla --version` 出 `mla 1.0.0`；全量 `pytest` 收集 946 条、945 passed / 1 skipped；分套用 `-m no_llm` 与 `-m mock_llm` 得 508 / 229，两套零重叠，未打标 209 条。规则、触发器（126 个 pattern）、要素来自 `src/mla/data/` 的 `rules.yaml` 与 `clauses/*.yaml`，法源与 gold 来自两个 `.jsonl` 的非空行数；体积为 `dist/mla` 递归求和与 zip 文件大小。
+数字口径：`python -m mla --version` 出 `mla 1.1.0`；全量 `pytest` 收集 946 条、945 passed / 1 skipped；分套用 `-m no_llm` 与 `-m mock_llm` 得 508 / 229，两套零重叠，未打标 209 条。规则、触发器（126 个 pattern）、要素来自 `src/mla/data/` 的 `rules.yaml` 与 `clauses/*.yaml`，法源与 gold 来自两个 `.jsonl` 的非空行数；体积为 `dist/mla` 递归求和与 zip 文件大小。
 
 `.packenv` 是打包环境（Python 3.12，只装 `[files,web,package]`），不是 `.venv`；用错环境会把 Streamlit 遗留打进包（197 MB vs 52 MB 的差别）。注意 `pyproject.toml` 的 `addopts` 已带 `-q`，命令行再加 `-q` 会变成 `-qq`、吞掉收集数那行。
 
 真实基线（4 份合同 + `clause_gold` 95 条）：规则通道覆盖 0/38，模型通道覆盖 38/38（Wilson 95% 区间 0.9082–1.0000）。完整口径、分母与"为什么不能读作满分"见 `docs/evaluation.md`。
 
-## 2. 已完成（0.1.1 → 1.0.0）
+## 2. 已完成（0.1.1 → 1.1.0）
 
 - 架构反转：模型成为主判定通道，规则与脚本降为约束器与数值校验器（003 规格落地）。
 - 四层约束：L1 输出契约（法条原文摘抄 + 等级 + 证据）/ L2 合同要素骨架 / L3 形态与内容校验 / L4 返工回路。
@@ -123,6 +123,8 @@ Key 相关的三条硬约束（后续维护同样适用）：
   4. 用 API 核实 tag 与 Release 真实存在（不要只看命令输出）
   5. 可选：向微软/360/火绒提交误报申诉
 ```
+
+1.1.0（2026-12-10）已发布：tag `v1.1.0`，GitHub Release 为 Latest，附件为 `mla-1.1.0-windows-x64.zip`（27.25 MB）与同名 `.sha256`，校验值 `C79A23DE84B19E9C0C83F003EFC7F21C374E7ADF470863054F4B36F8A8A4EEC4`。本次只有界面重做与四条缺陷修复，判定逻辑与数据未变，规格见 007。
 
 ## 8. 交接要点
 
