@@ -328,7 +328,17 @@ onMounted(() => {
       <el-alert v-if="uiFlash" class="error-notice" type="success" :title="uiFlash" :closable="false" />
       <el-form label-width="200px" class="form-narrow form-paper">
         <el-form-item :label="SHOW_QUERY_PATH_LABEL">
-          <el-switch v-model="showQueryPath" @change="toggleShowQueryPath" />
+          <!-- `:loading` 不只是画个转圈：Element Plus 的 switch 在 loading 时走
+             * `switchDisabled`，点击与键盘都会直接 return。初始值来自异步
+             * GET /settings/ui，不加这一道，用户在响应回来前点一下，翻转的是组件
+             * 默认值 false，随后被服务端值覆盖（或反过来把相反的值写回服务端），
+             * 而且不报错。保存期间同样置 loading，顺带挡住连点。
+             -->
+          <el-switch
+            v-model="showQueryPath"
+            :loading="uiTask.loading.value"
+            @change="toggleShowQueryPath"
+          />
         </el-form-item>
       </el-form>
       <p class="form-hint">{{ SHOW_QUERY_PATH_HELP }}</p>

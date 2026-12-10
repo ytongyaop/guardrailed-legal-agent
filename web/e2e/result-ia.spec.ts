@@ -61,9 +61,13 @@ async function setQueryPath(page: Page, wanted: boolean): Promise<void> {
 
   const toggle = page.locator('.el-form-item').filter({ hasText: '显示查询路径与判定来源' }).locator('.el-switch')
   await expect(toggle).toBeVisible()
+  // 开关在 GET /settings/ui 回来前带 `loading`（Element Plus 此时禁用交互），
+  // 点下去会被静默吞掉、也不会出「已保存」提示 → 每次点之前先等它可交互。
+  const switchInput = toggle.locator('input[role="switch"]')
 
   for (let attempt = 0; attempt < 3; attempt += 1) {
     if ((await readServer()) === wanted) return
+    await expect(switchInput).toHaveAttribute('aria-disabled', 'false')
     await toggle.click()
     await expect(page.getByText('界面设置已保存。')).toBeVisible()
     try {
