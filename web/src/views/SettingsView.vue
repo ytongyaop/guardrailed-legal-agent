@@ -72,7 +72,6 @@ const model = ref<ModelSettingsView | null>(null)
 const provider = ref('')
 const keyInput = ref('')
 const keyVisible = ref(false)
-const editing = ref(false)
 const clearVisible = ref(false)
 const modelFlash = ref('')
 const keyHint = ref('')
@@ -130,7 +129,6 @@ async function saveKey(): Promise<void> {
   model.value = updated
   keyInput.value = ''
   keyVisible.value = false
-  editing.value = false
   modelFlash.value = '模型 Key 已保存，状态已更新。'
 }
 
@@ -148,16 +146,8 @@ async function clearKey(): Promise<void> {
   if (!updated) return
   model.value = updated
   clearVisible.value = false
-  editing.value = false
   keyInput.value = ''
   modelFlash.value = '已清除该 Key。'
-}
-
-function cancelEdit(): void {
-  keyInput.value = ''
-  keyVisible.value = false
-  editing.value = false
-  keyHint.value = ''
 }
 
 async function saveEmbedding(): Promise<void> {
@@ -240,40 +230,34 @@ onMounted(() => {
           </el-form-item>
         </el-form>
 
-        <template v-if="!configured || editing">
-          <el-form label-width="160px" class="form-narrow form-paper" @submit.prevent="saveKey">
-            <el-form-item :label="`${activeProvider?.display_name ?? 'DeepSeek'} API Key`">
-              <div class="key-field">
-                <el-input
-                  v-model="keyInput"
-                  :type="keyVisible ? 'text' : 'password'"
-                  placeholder="粘贴 DeepSeek API Key"
-                  autocomplete="off"
-                />
-                <el-checkbox v-model="keyVisible" class="key-reveal">显示</el-checkbox>
-              </div>
-            </el-form-item>
-            <el-alert v-if="keyHint" class="error-notice" type="error" :title="keyHint" :closable="false" />
-            <div class="page-actions page-actions--indent">
-              <el-button type="primary" :loading="modelTask.loading.value" @click="saveKey">
-                测试并保存
-              </el-button>
-              <el-button v-if="editing" @click="cancelEdit">取消</el-button>
-              <el-button v-if="configured" text type="danger" @click="clearVisible = true">
-                清除此 Key
-              </el-button>
+        <!-- 输入框常驻：已配置时也渲染，只是换成「已配置」的 placeholder。
+         * 之前按 `!configured || editing` 整块隐藏、只留一个白底「更改 Key」按钮，
+         * 用户看不到输入入口；向量检索那块一直是常驻，两块体验也因此对齐。 -->
+        <el-form label-width="160px" class="form-narrow form-paper" @submit.prevent="saveKey">
+          <el-form-item :label="`${activeProvider?.display_name ?? 'DeepSeek'} API Key`">
+            <div class="key-field">
+              <el-input
+                v-model="keyInput"
+                :type="keyVisible ? 'text' : 'password'"
+                :placeholder="configured ? '已配置。如需更换，粘贴新的 Key' : '粘贴 DeepSeek API Key'"
+                autocomplete="off"
+              />
+              <el-checkbox v-model="keyVisible" class="key-reveal">显示</el-checkbox>
             </div>
-          </el-form>
-          <p class="form-hint">{{ KEY_MISSING_IMPACT }}</p>
-        </template>
-
-        <template v-else>
+          </el-form-item>
+          <el-alert v-if="keyHint" class="error-notice" type="error" :title="keyHint" :closable="false" />
           <div class="page-actions page-actions--indent">
-            <el-button :loading="modelTask.loading.value" @click="editing = true">更改 Key</el-button>
+            <el-button type="primary" :loading="modelTask.loading.value" @click="saveKey">
+              测试并保存
+            </el-button>
             <el-button :loading="modelTask.loading.value" @click="testKey">测试连接</el-button>
+            <el-button v-if="configured" text type="danger" @click="clearVisible = true">
+              清除此 Key
+            </el-button>
           </div>
-        </template>
+        </el-form>
 
+        <p v-if="!configured" class="form-hint">{{ KEY_MISSING_IMPACT }}</p>
         <p class="form-hint">{{ KEY_STORAGE_NOTE }}</p>
       </template>
     </el-card>
@@ -405,13 +389,20 @@ onMounted(() => {
       </el-form>
     </el-card>
 
+    <!-- 隐私说明默认收起：常开时四条正文占掉一屏，而这段只在「想确认数据去哪了」时才读。
+     * 用原生 <details>，与结果页 FoldBox 是同一套交互（默认不带 open，浏览器本身就不渲染内容）。 -->
     <el-card class="page-card" shadow="never">
-      <h2 class="page-title">数据与隐私</h2>
-      <ul class="privacy-list">
-        <li v-for="line in PRIVACY_LINES" :key="line.lead" class="privacy-line">
-          <span class="privacy-lead">{{ line.lead }}</span><span>{{ line.body }}<code v-if="line.code" class="privacy-code">{{ line.code }}</code>{{ line.tail ?? '' }}</span>
-        </li>
-      </ul>
+      <details class="settings-fold">
+        <summary class="settings-fold-title">
+          数据与隐私
+          <span class="settings-fold-arrow" aria-hidden="true"></span>
+        </summary>
+        <ul class="privacy-list">
+          <li v-for="line in PRIVACY_LINES" :key="line.lead" class="privacy-line">
+            <span class="privacy-lead">{{ line.lead }}</span><span>{{ line.body }}<code v-if="line.code" class="privacy-code">{{ line.code }}</code>{{ line.tail ?? '' }}</span>
+          </li>
+        </ul>
+      </details>
     </el-card>
 
     <el-dialog v-model="clearVisible" title="确认清除" width="460px">
@@ -478,6 +469,58 @@ onMounted(() => {
 }
 
 /* Privacy: four statements at 14/26; paths stay mono so they read as values. */
+.settings-fold-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: 2px 0 var(--mla-space-3);
+  font-family: var(--mla-font-serif);
+  font-size: var(--mla-font-size-section);
+  line-height: var(--mla-line-height-section);
+  font-weight: var(--mla-weight-semibold);
+  color: var(--mla-text-primary);
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+}
+
+.settings-fold-title::-webkit-details-marker {
+  display: none;
+}
+
+.settings-fold-title::marker {
+  content: '';
+}
+
+/* 收起时标题下面不留分隔线：卡片里只剩这一行，压一条横线会看着像空内容区。
+ * 展开后恢复成其它区块标题的样子（16px 底距 + 分隔线）。 */
+.settings-fold[open] > .settings-fold-title {
+  margin-bottom: var(--mla-space-4);
+  border-bottom: 1px solid var(--mla-border);
+}
+
+/* 箭头用边框画，和 FoldBox 一样不引入图标字体；收起朝下、展开朝上。 */
+.settings-fold-arrow {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-right: 1px solid var(--mla-text-muted);
+  border-bottom: 1px solid var(--mla-text-muted);
+  transform: rotate(45deg);
+  transition: transform 0.15s ease;
+}
+
+.settings-fold[open] > .settings-fold-title .settings-fold-arrow {
+  transform: rotate(225deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-fold-arrow {
+    transition: none;
+  }
+}
+
 .privacy-list {
   max-width: var(--mla-form-max);
   margin: 0;
