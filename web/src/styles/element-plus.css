@@ -436,18 +436,21 @@ body .sidebar-menu .el-menu-item.is-active:hover {
   background: var(--mla-bg-selected);
 }
 
-/* Group title is a label, not a control: smaller, faint, tracked out, and inert.
+/* Group title is a label, not a control: smaller, muted, tracked out, and inert.
    pointer-events/user-select kill the hand cursor and dead clicks that made it look broken.
    Left padding 20px is EP's vertical-menu base level ("--el-menu-base-level-padding"); we keep
    it so the label sits on the same rail as the items (items add their own 2px active border).
-   EP's own `.el-menu--vertical:not(...)` rule outranks this one for padding-left alone. */
+   EP's own `.el-menu--vertical:not(...)` rule outranks this one for padding-left alone.
+   Size and colour are the spec values from the 007 override matrix, 12/20 plus muted: the label
+   separates from the 14px near-black items by size, colour, tracking and inertness. Dropping it to
+   11px and --mla-text-disabled only made it harder to read without buying any extra separation. */
 body .sidebar-menu .el-menu-item-group__title {
   padding: 16px 16px 6px 20px;
   font-family: var(--mla-font-sans);
-  font-size: 11px;
-  line-height: 18px;
+  font-size: var(--mla-font-size-caption); /* 12px */
+  line-height: var(--mla-line-height-caption); /* 20px */
   letter-spacing: 0.1em;
-  color: var(--mla-text-disabled);
+  color: var(--mla-text-muted);
   pointer-events: none;
   user-select: none;
   cursor: default;
@@ -688,4 +691,24 @@ body .el-progress-bar__inner {
 body .el-button:focus-visible {
   outline: 2px solid var(--mla-focus);
   outline-offset: 2px;
+}
+
+/* 表格单元里的按钮：`.cell` 是 `overflow: hidden`（给省略号用的），而单元高度常常等于按钮高度，
+ * 外扩环的上下两条被切掉，屏幕上只剩两个残角，读不出「这里是焦点」。
+ * 换成内侧环：单元怎么裁都裁不到。
+ * 第二个选择器专为文本按钮：EP 自己那条 `.el-button.is-text:not(.is-disabled):focus-visible`
+ * 比通用规则更具体，不压住它就会留下半截灰色外环（表格里的操作按钮全是 text 按钮）。 */
+body .el-table .el-button:focus-visible,
+body .el-table .el-button.is-text:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--mla-focus);
+}
+
+/* 核对页的「开始核对」：它坐在动作行的第一个位置，而卡片 body 的 padding 是 0，
+ * 于是左边与底边正好压在卡片裁切框上，外扩环被裁成 L 形（只剩上、右两条）。
+ * 实心近黑按钮上画内侧近黑环等于没画，所以这只按钮的内侧环用纸色。
+ * 用 `.check-submit` 这个既有钩子限定范围，别的实心按钮保持外侧近黑环。 */
+body .page-card .check-submit:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--mla-bg-page);
 }

@@ -493,6 +493,17 @@ onMounted(() => {
   content: '';
 }
 
+/* 焦点环用 inset 画在元素内侧，不用 outline：
+ * 父级 `.el-card` 自带 `overflow: hidden`（007 §6 已记录这个坑），
+ * `outline-offset: 2px` 外扩的那 2px 会被卡片的裁切框吃掉 ——
+ * 实测 :focus-visible 为 true、outline 2px 也在计算样式里，但屏幕上只剩一条下边线，
+ * 用户读不到「我是焦点」。inset 阴影画在元素盒内，任何祖先裁切都不会丢。 */
+.settings-fold-title:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--mla-focus);
+  border-radius: 2px;
+}
+
 /* 收起时标题下面不留分隔线：卡片里只剩这一行，压一条横线会看着像空内容区。
  * 展开后恢复成其它区块标题的样子（16px 底距 + 分隔线）。 */
 .settings-fold[open] > .settings-fold-title {

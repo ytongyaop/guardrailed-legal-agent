@@ -703,6 +703,15 @@ body .form-paper .el-select__wrapper {
   list-style: none;
 }
 
+/* 焦点环画在元素内侧，不用 outline：折叠块经常整块落在 `.el-card` 里，
+ * 卡片自带 `overflow: hidden`（007 §6），而 summary 又是整行贴边的，
+ * 外扩 2px 的 outline 会被裁成上下两截/干脆看不见。inset 阴影在元素盒内，不被裁。 */
+.fold-box-summary:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--mla-focus);
+  border-radius: 2px;
+}
+
 /* Native marker off; the chevron is drawn with borders so no icon font is needed. */
 .fold-box-summary::-webkit-details-marker {
   display: none;
