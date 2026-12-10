@@ -75,7 +75,8 @@
 
 /* 字号/行高 */
 --mla-font-size-caption: 12px;  --mla-line-height-caption: 20px;
---mla-font-size-nav: 13px;      --mla-line-height-nav: 22px;
+--mla-font-size-nav: 13px;      /* 表头与元信息用；侧栏菜单项用 --mla-font-size-small(14px) */
+--mla-line-height-nav: 22px;
 --mla-font-size-small: 14px;    --mla-line-height-small: 24px;
 --mla-font-size-body: 16px;     --mla-line-height-body: 30px;
 --mla-font-size-section: 20px;  --mla-line-height-section: 30px;

@@ -405,14 +405,16 @@ body .el-menu {
   background: transparent;
 }
 
+/* Menu items read as buttons: near-black text, roomy 40px rows, 2px active rule.
+   The left border is always present (transparent) so the label never shifts on select. */
 body .sidebar-menu .el-menu-item {
   height: 40px;
   line-height: var(--mla-line-height-nav);
   padding-left: 22px;
   border-left: 2px solid transparent;
   font-family: var(--mla-font-sans);
-  font-size: var(--mla-font-size-nav);
-  color: var(--mla-text-muted);
+  font-size: var(--mla-font-size-small);
+  color: var(--mla-text-primary);
 }
 
 body .sidebar-menu .el-menu-item:hover {
@@ -422,17 +424,39 @@ body .sidebar-menu .el-menu-item:hover {
 
 body .sidebar-menu .el-menu-item.is-active {
   color: var(--mla-text-primary);
-  background: transparent;
+  background: var(--mla-bg-selected);
   border-left-color: var(--mla-text-primary);
   font-weight: var(--mla-weight-medium);
 }
 
+/* Keep the active row on --mla-bg-selected even while hovered: --mla-bg-subtle
+   (#f3eee6) is lighter than --mla-bg-selected (#efe8de), so inheriting the hover
+   rule would make the current page look like it lost its selected state. */
+body .sidebar-menu .el-menu-item.is-active:hover {
+  background: var(--mla-bg-selected);
+}
+
+/* Group title is a label, not a control: smaller, faint, tracked out, and inert.
+   pointer-events/user-select kill the hand cursor and dead clicks that made it look broken.
+   Left padding 20px is EP's vertical-menu base level ("--el-menu-base-level-padding"); we keep
+   it so the label sits on the same rail as the items (items add their own 2px active border).
+   EP's own `.el-menu--vertical:not(...)` rule outranks this one for padding-left alone. */
 body .sidebar-menu .el-menu-item-group__title {
-  padding: 18px 0 6px 22px;
+  padding: 16px 16px 6px 20px;
   font-family: var(--mla-font-sans);
-  font-size: var(--mla-font-size-caption);
-  line-height: var(--mla-line-height-caption);
-  color: var(--mla-text-muted);
+  font-size: 11px;
+  line-height: 18px;
+  letter-spacing: 0.1em;
+  color: var(--mla-text-disabled);
+  pointer-events: none;
+  user-select: none;
+  cursor: default;
+}
+
+/* Hairline above every group but the first, so group boundaries are visible without boxes */
+body .sidebar-menu .el-menu-item-group + .el-menu-item-group .el-menu-item-group__title {
+  margin-top: 8px;
+  border-top: 1px solid var(--mla-border-subtle);
 }
 
 /* Forms and misc chrome stay sans-serif */
