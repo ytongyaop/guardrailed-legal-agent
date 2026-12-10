@@ -728,6 +728,12 @@ body .form-paper .el-select__wrapper {
   height: 7px;
   margin-top: -3px;
   margin-left: auto;
+  /* 旋转 45° 后外接矩形是 layout 盒的 √2 倍（7px → 9.9px，每边探出 1.45px）。
+   * 箭头由 `margin-left: auto` 顶到最右，探出的那一点就撑出 scrollWidth：
+   * `.el-card__body` 自带 `overflow: auto`（Element Plus 2.14），于是卡片里
+   * 真的出现一条 2px 横向滚动条。这里留 2px 余量把旋转后的外接矩形收回盒内，
+   * 比给容器加 `overflow-x: clip` 影响面小（不新增裁切上下文）。 */
+  margin-inline-end: 2px;
   border-right: 1px solid var(--mla-text-muted);
   border-bottom: 1px solid var(--mla-text-muted);
   transform: rotate(45deg);

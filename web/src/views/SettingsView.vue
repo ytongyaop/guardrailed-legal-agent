@@ -511,11 +511,14 @@ onMounted(() => {
   border-bottom: 1px solid var(--mla-border);
 }
 
-/* 箭头用边框画，和 FoldBox 一样不引入图标字体；收起朝下、展开朝上。 */
+/* 箭头用边框画，和 FoldBox 一样不引入图标字体；收起朝下、展开朝上。
+ * `margin-inline-end: 2px` 是给 `rotate(45deg)` 后的外接矩形留位：8px 旋成 11.3px，
+ * 每边探出 1.65px，顶着右边缘就会把卡片的 scrollWidth 撑出 2px 横向滚动条。 */
 .settings-fold-arrow {
   flex: 0 0 auto;
   width: 8px;
   height: 8px;
+  margin-inline-end: 2px;
   border-right: 1px solid var(--mla-text-muted);
   border-bottom: 1px solid var(--mla-text-muted);
   transform: rotate(45deg);
